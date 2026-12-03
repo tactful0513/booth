@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>선생님 화면 — 파주 로컬 크리에이터 랩</title><link rel="stylesheet" href="s.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+body{background:#EEF2F9}
+.bar{background:var(--b);color:#fff;padding:12px 20px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;position:sticky;top:0;z-index:10}
+.bar h1{margin:0;font-size:20px}.bar .pill{font-size:13px;background:rgba(255,255,255,.2);padding:4px 10px;border-radius:99px;font-weight:700}
+.bar .pill:empty{display:none}.bar .sp{flex:1}.bar button{border:0;background:#fff;color:var(--b);font-weight:800;border-radius:10px;padding:8px 12px;font-size:14px}
+.tabs{display:flex;gap:6px;padding:12px 20px 0;flex-wrap:wrap}.tabs button{border:1.5px solid #CBD5E4;background:#fff;border-radius:999px;padding:7px 14px;font-weight:800;color:var(--sub)}
+.tabs button.on{background:var(--o);border-color:var(--o);color:#fff}
+.wrap{padding:12px 20px 40px;display:grid;grid-template-columns:300px 1fr;gap:16px;align-items:start}
+@media(max-width:900px){.wrap{grid-template-columns:1fr}}
+.side .card h3{margin:0 0 8px;font-size:15px}
+.rank{display:grid;grid-template-columns:1fr 34px;gap:4px 8px;font-size:14px;align-items:center}
+.rank i{display:block;height:8px;border-radius:9px;background:var(--b);margin-top:2px}.rank em{font-style:normal;font-weight:800;color:var(--b);text-align:right}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.tm{background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;cursor:pointer;position:relative}
+.tm .hd{background:var(--b);color:#fff;padding:12px 14px}.tm .hd small{opacity:.85;font-weight:700;font-size:12px}.tm .hd b{display:block;font-size:19px;line-height:1.3}
+.tm .bd{padding:10px 14px 14px;font-size:14px}.tm .sl{color:var(--o);font-weight:900;margin-bottom:6px}
+.tm .tg{display:inline-block;background:#E8EFFC;color:var(--b);font-weight:700;border-radius:99px;padding:2px 8px;font-size:12px;margin:2px 2px 0 0}
+.tm .tg.r{background:#FFF1E8;color:var(--o)}
+.tm .st{position:absolute;right:10px;top:8px;font-size:24px;background:none;border:0;color:#fff;opacity:.6}.tm .st.on{opacity:1;color:var(--y)}
+.tm .at{color:var(--sub);font-size:11px;margin-top:6px}
+.empty{background:#fff;border:2px dashed #CBD5E4;border-radius:18px;padding:40px;text-align:center;color:var(--sub)}
+#big{background:#fff;border-radius:24px;max-width:1100px;width:100%;max-height:94vh;overflow-y:auto}
+#big .hd{background:var(--b);color:#fff;padding:22px 30px}#big .hd small{font-weight:700;opacity:.85;font-size:16px}#big .hd h2{margin:6px 0 0;font-size:40px;line-height:1.25;display:block}
+#big .sl{font-size:28px;font-weight:900;color:var(--o);padding:18px 30px 6px}
+#big .cvs{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;padding:12px 30px}
+#big .cvs div{background:#F2F4FC;border-radius:14px;padding:14px 16px;font-size:19px}#big .cvs div.w{grid-column:span 2;background:#FFF8E1}
+#big .cvs b{display:block;color:var(--b);font-size:15px;margin-bottom:4px}
+#big .pt{padding:6px 30px 24px;font-size:17px;color:var(--sub)}
+.modal{position:fixed;inset:0;background:rgba(10,20,50,.6);z-index:60;display:none;align-items:center;justify-content:center;padding:16px}.modal.on{display:flex}
+.modal .card{max-width:460px;width:100%}
+#qrBox{display:grid;place-items:center;padding:10px}#qrUrl{word-break:break-all;font-size:13px;color:var(--sub);text-align:center}
+</style></head><body>
+<div class="bar"><h1>🗺️ 파주 로컬 크리에이터 랩</h1><span class="pill" id="code"></span><span class="pill" id="cnt">제출 0모둠</span><span class="pill" id="upd"></span>
+<span class="sp"></span><button id="bQR">학생 QR</button><button id="bRe">새로고침</button><button id="bSet">설정</button></div>
+<div class="tabs" id="tabs"></div>
+<div class="wrap">
+<div class="side">
+<div class="card"><h3>💎 우리 반이 고른 파주 보물 TOP</h3><div class="rank" id="rT"></div></div>
+<div class="card"><h3>🔧 우리 반이 찾은 문제 TOP</h3><div class="rank" id="rP"></div></div>
+<div class="card"><h3>⭐ 올해의 로컬 크리에이터</h3><p class="tip" style="margin:0">카드의 ☆를 눌러 표시해요(이 화면에만 저장). 발표가 끝나면 별이 가장 많은 모둠을 시상!</p></div>
+</div>
+<div><div class="grid" id="grid"></div></div>
+</div>
+<div class="overlay" id="ov"><div id="big"></div></div>
+<div class="modal" id="mQR"><div class="card"><h2 style="margin-top:0">📱 학생 입장 QR</h2><div id="qrBox"></div><p id="qrUrl"></p><button class="btn full" onclick="this.closest('.modal').classList.remove('on')">닫기</button></div></div>
+<div class="modal" id="mSet"><div class="card"><h2 style="margin-top:0">⚙️ 설정</h2>
+<label>수업 코드 (학생 QR과 같아야 해요)</label><input id="iCode" placeholder="PAJU">
+<label>구글 시트 웹 앱 주소 (Apps Script)</label><input id="iApi">
+<p class="tip">기본 주소가 이미 들어 있어요. 학교별로 시트를 나누고 싶을 때만 바꾸세요.</p>
+<button class="btn full" id="sOk">저장</button></div></div>
+<script>
+const $=id=>document.getElementById(id),Q=new URLSearchParams(location.search),DEMO=Q.has("demo");
+const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+let API=ls.get("pjb_api")||"https://script.google.com/macros/s/AKfycbxyReqZUc3o6bZoR0HqrM5BaeHFM8tyLjgIRcJSzu1ym12ITjPUBRYZzrvZ74H0n75w/exec";
+let CODE=Q.get("code")||ls.get("pjb_code")||"PAJU",ROWS=[],BAN="전체",STAR={};try{STAR=JSON.parse(ls.get("pjb_star")||"{}")}catch(e){}
+const esc=s=>String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
+const studentURL=()=>location.href.replace(/board\.html.*$/,"").replace(/[?#].*$/,"")+"index.html?c="+encodeURIComponent(CODE);
+const DEMO_ROWS=[
+ {ban:"2-1",team:"콩콩컴퍼니",tre:["장단콩","임진각·평화곤돌라"],pain:["관광객이 당일치기로 떠나요","농산물 팔 곳이 부족"],c1:"장단콩",c2:"곤돌라 관광객이 시장에 안 들름",c3n:"장단콩 한입 키트",c3:"콩쿠키·인절미 키트 + 적성시장 쿠폰",c4:"가족 관광객",c5:"[수익] 키트 1만2천원 / [가치] 농가 판로",slogan:"곤돌라 타고 왔다가, 콩 한 봉지 들고 가세요"},
+ {ban:"2-1",team:"출렁출렁",tre:["감악산 출렁다리","적성 전통시장"],pain:["버스가 잘 안 와요","빈 가게가 늘어요"],c1:"감악산 출렁다리",c2:"등산객이 내려와서 갈 곳이 없음",c3n:"출렁 버스투어",c3:"출렁다리-시장-캠프그리브스 순환 투어 버스",c4:"주말 등산객",c5:"[수익] 투어권 / [가치] 빈 가게에 손님",slogan:"다리는 출렁, 시장은 북적"},
+ {ban:"2-2",team:"DMZ 스토리랩",tre:["캠프그리브스","DMZ 평화 이야기"],pain:["군사지역 이미지","놀 곳·문화시설 부족"],c1:"캠프그리브스",c2:"무섭다는 이미지",c3n:"병영 방탈출 카페",c3:"옛 미군 막사에서 평화 이야기 방탈출",c4:"10~20대 친구 모임",c5:"[수익] 입장료 / [가치] 청년 일자리",slogan:"분단의 공간, 놀이의 공간이 되다"}];
+async function load(){
+ if(DEMO){ROWS=DEMO_ROWS.map(x=>({...x,at:new Date()}));return render()}
+ try{const r=await fetch(API+"?code="+encodeURIComponent(CODE)+"&t="+Date.now());const j=await r.json();
+  ROWS=(j.rows||[]).map(x=>{let o={};try{o=JSON.parse(x.json)}catch(e){}o.at=x.at;return o}).filter(o=>o.team);
+  $("upd").textContent="업데이트 "+new Date().toLocaleTimeString("ko-KR",{hour:"2-digit",minute:"2-digit"});render()}
+ catch(e){$("upd").textContent="불러오기 실패 — 인터넷/설정 확인"}}
+function rank(el,arr){const m={};arr.flat().forEach(v=>v&&(m[v]=(m[v]||0)+1));const top=Object.entries(m).sort((a,b)=>b[1]-a[1]).slice(0,7),mx=top[0]?top[0][1]:1;
+ el.innerHTML=top.length?top.map(([k,v])=>`<div>${esc(k)}<i style="width:${v/mx*100}%"></i></div><em>${v}</em>`).join(""):'<span class="tip">아직 없어요</span>'}
+function render(){
+ const bans=["전체",...[...new Set(ROWS.map(r=>r.ban))].sort()];if(!bans.includes(BAN))BAN="전체";
+ $("tabs").innerHTML=bans.map(b=>`<button class="${b===BAN?"on":""}">${b==="전체"?"전체":b+"반"}</button>`).join("");
+ $("tabs").querySelectorAll("button").forEach((b,i)=>b.onclick=()=>{BAN=bans[i];render()});
+ const L=ROWS.filter(r=>BAN==="전체"||r.ban===BAN);$("cnt").textContent="제출 "+L.length+"모둠";$("code").textContent="수업 "+CODE+(DEMO?" (예시 데이터)":"");
+ rank($("rT"),L.map(r=>r.tre||[]));rank($("rP"),L.map(r=>r.pain||[]));
+ $("grid").innerHTML=L.length?L.map((r,i)=>{const k=r.ban+"|"+r.team;return `<div class="tm" data-i="${i}"><button class="st ${STAR[k]?"on":""}" data-k="${esc(k)}">${STAR[k]?"★":"☆"}</button>
+  <div class="hd"><small>${esc(r.ban)}반 · ${esc(r.team)}</small><b>${esc(r.c3n)||"(아이템 작성 중)"}</b></div>
+  <div class="bd">${r.slogan?`<div class="sl">“${esc(r.slogan)}”</div>`:""}${(r.tre||[]).slice(0,3).map(t=>`<span class="tg">${esc(t)}</span>`).join("")}${(r.pain||[]).slice(0,2).map(t=>`<span class="tg r">${esc(t)}</span>`).join("")}
+  <div class="at">${r.at?new Date(r.at).toLocaleTimeString("ko-KR",{hour:"2-digit",minute:"2-digit"})+" 제출":""}</div></div></div>`}).join(""):'<div class="empty">아직 제출한 모둠이 없어요.<br>학생들이 활동지에서 「선생님께 보내기」를 누르면 여기에 나타나요.</div>';
+ $("grid").querySelectorAll(".st").forEach(b=>b.onclick=e=>{e.stopPropagation();const k=b.dataset.k;STAR[k]=!STAR[k];ls.set("pjb_star",JSON.stringify(STAR));render()});
+ $("grid").querySelectorAll(".tm").forEach(c=>c.onclick=()=>big(L[+c.dataset.i]))}
+function big(r){$("big").innerHTML=`<div class="hd"><small>${esc(r.ban)}반 · ${esc(r.team)}</small><h2>${esc(r.c3n)||"아이템"}</h2></div>
+ ${r.slogan?`<div class="sl">“${esc(r.slogan)}”</div>`:""}<div class="cvs"><div><b>1. 우리 지역 자원 (보물)</b>${esc(r.c1)}</div><div><b>2. 해결할 문제</b>${esc(r.c2)}</div>
+ <div class="w"><b>3. 솔루션 = 자원 × 문제</b>${esc(r.c3)}</div><div><b>4. 고객</b>${esc(r.c4)}</div><div><b>5. 수익 &amp; 지역 가치</b>${esc(r.c5)}</div></div>
+ ${r.k1||r.k2?`<div class="pt"><b>피칭 메모</b> — ${[r.k1,r.k2,r.k3,r.k4].filter(Boolean).map(esc).join(" → ")}</div>`:""}<p class="tip" style="padding:0 30px 18px">화면을 누르면 닫혀요</p>`;$("ov").classList.add("on")}
+$("ov").onclick=()=>$("ov").classList.remove("on");
+$("bRe").onclick=load;
+$("bQR").onclick=()=>{$("qrBox").innerHTML="";new QRCode($("qrBox"),{text:studentURL(),width:280,height:280});$("qrUrl").textContent=studentURL();$("mQR").classList.add("on")};
+$("bSet").onclick=()=>{$("iCode").value=CODE;$("iApi").value=API;$("mSet").classList.add("on")};
+$("sOk").onclick=()=>{const c=$("iCode").value.trim(),a=$("iApi").value.trim();if(!c||!a)return alert("두 칸을 모두 적어 주세요.");CODE=c;API=a;ls.set("pjb_code",c);ls.set("pjb_api",a);$("mSet").classList.remove("on");load()};
+load();if(!DEMO)setInterval(load,15000);
+</script></body></html>
