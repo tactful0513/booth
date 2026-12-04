@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>선생님 화면 — 마음 탐험 활동지</title><link rel="stylesheet" href="s.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+body{background:#EEF2F9}
+.bar{background:var(--b);color:#fff;padding:12px 20px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;position:sticky;top:0;z-index:10}
+.bar h1{margin:0;font-size:20px}.bar .pill{font-size:13px;background:rgba(255,255,255,.2);padding:4px 10px;border-radius:99px;font-weight:700}
+.bar .pill:empty{display:none}.bar .sp{flex:1}.bar button{border:0;background:#fff;color:var(--b);font-weight:800;border-radius:10px;padding:8px 12px;font-size:14px}
+.tabs{display:flex;gap:6px;padding:12px 20px 0;flex-wrap:wrap;align-items:center}.tabs button{border:1.5px solid #CBD5E4;background:#fff;border-radius:999px;padding:7px 14px;font-weight:800;color:var(--sub)}
+.tabs button.on{background:var(--o);border-color:var(--o);color:#fff}#views button.on{background:var(--b);border-color:var(--b)}.tabs i{width:1px;height:22px;background:#CBD5E4;margin:0 6px}
+.wrap{padding:12px 20px 40px;display:grid;grid-template-columns:300px 1fr;gap:16px;align-items:start}
+@media(max-width:900px){.wrap{grid-template-columns:1fr}}
+.side .card h3{margin:0 0 8px;font-size:15px}
+.rank{display:grid;grid-template-columns:1fr 34px;gap:4px 8px;font-size:14px;align-items:center}
+.rank i{display:block;height:8px;border-radius:9px;background:var(--b);margin-top:2px}.rank em{font-style:normal;font-weight:800;color:var(--b);text-align:right}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+.tm{background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;cursor:pointer}
+.tm .hd{color:#fff;padding:10px 14px;display:flex;gap:10px;align-items:center;background:#8A94A6}.tm .hd img{width:46px;height:46px;border-radius:12px;object-fit:cover;background:#fff}
+.tm .hd small{opacity:.9;font-weight:700;font-size:12px}.tm .hd b{display:block;font-size:17px;line-height:1.3}.tm .hd span{margin-left:auto;font-size:26px}
+.tm .bd{padding:10px 14px 12px;font-size:14px}
+.tg{display:inline-block;background:#E8EFFC;color:var(--b);font-weight:800;border-radius:99px;padding:3px 10px;font-size:13px;margin:2px 3px 0 0}
+.tm .at{color:var(--sub);font-size:11px;margin-top:8px;display:flex;gap:3px;align-items:center}
+.tm .at u{width:9px;height:9px;border-radius:50%;background:#D9DFEA}.tm .at u.on{background:var(--g)}.tm .at em{margin-left:auto;font-style:normal}
+.pfc .bd b{color:var(--b);font-size:13px}.pfc p{margin:2px 0 8px}
+.one{background:#FFF8E1;border:1px solid #FFE08A;border-radius:18px;padding:16px 18px;font-size:19px;font-weight:800;cursor:pointer}.one small{display:block;color:var(--sub);font-size:12px;margin-top:8px;font-weight:700}
+.empty{grid-column:1/-1;background:#fff;border:2px dashed #CBD5E4;border-radius:18px;padding:40px;text-align:center;color:var(--sub)}
+body.anon .idn{display:none}
+#big{background:#fff;border-radius:24px;max-width:1000px;width:100%;max-height:94vh;overflow-y:auto}
+#big .hd{color:#fff;padding:20px 28px;display:flex;gap:16px;align-items:center}#big .hd img{width:84px;height:84px;border-radius:18px;object-fit:cover;background:#fff}
+#big .hd small{font-weight:700;opacity:.9;font-size:15px}#big .hd h2{margin:4px 0 0;font-size:32px;display:block}
+#big .cvs{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;padding:16px 28px 8px}
+#big .cvs div{background:#F2F4FC;border-radius:14px;padding:12px 16px;font-size:17px;white-space:pre-wrap}#big .cvs div.w{grid-column:span 2}#big .cvs div.y{background:#FFF8E1}
+#big .cvs b{display:block;color:var(--b);font-size:14px;margin-bottom:4px}
+.modal{position:fixed;inset:0;background:rgba(10,20,50,.6);z-index:60;display:none;align-items:center;justify-content:center;padding:16px}.modal.on{display:flex}
+.modal .card{max-width:460px;width:100%}
+#qrBox{display:grid;place-items:center;padding:10px}#qrUrl{word-break:break-all;font-size:13px;color:var(--sub);text-align:center}
+</style></head><body>
+<div class="bar"><h1>🔍 마음 탐험 활동지</h1><span class="pill" id="code"></span><span class="pill" id="cnt">제출 0명</span><span class="pill" id="upd"></span>
+<span class="sp"></span><button id="bAn">번호 가리기</button><button id="bQR">학생 QR</button><button id="bRe">새로고침</button><button id="bSet">설정</button></div>
+<div class="tabs"><span id="tabs" style="display:contents"></span><i></i><span id="views" style="display:contents"></span></div>
+<div class="wrap">
+<div class="side">
+<div class="card"><h3>🌤️ 우리 반 마음 날씨</h3><div class="rank" id="rW"></div></div>
+<div class="card"><h3>🧭 대표 유형 분포</h3><div class="rank" id="rT"></div></div>
+<div class="card"><h3>💪 우리 반 강점 TOP</h3><div class="rank" id="rS"></div></div>
+<div class="card"><p class="tip" style="margin:0">카드를 누르면 한 학생의 답안 전체를 볼 수 있어요. 마음 날씨의 '이유'는 그 창에서만 보여요. 카드 아래 점 6개는 단계별 작성 여부예요(날씨·검사·강점·롤플레이·추리·한 문장).</p></div>
+</div>
+<div><div class="grid" id="grid"></div></div>
+</div>
+<div class="overlay" id="ov"><div id="big"></div></div>
+<div class="modal" id="mQR"><div class="card"><h2 style="margin-top:0">📱 학생 입장 QR</h2><div id="qrBox"></div><p id="qrUrl"></p><button class="btn full" onclick="this.closest('.modal').classList.remove('on')">닫기</button></div></div>
+<div class="modal" id="mSet"><div class="card"><h2 style="margin-top:0">⚙️ 설정</h2>
+<label>수업 코드 (학생 QR과 같아야 해요)</label><input id="iCode" placeholder="MIND">
+<label>구글 시트 웹 앱 주소 (Apps Script)</label><input id="iApi">
+<p class="tip">기본 주소가 이미 들어 있어요. 학교별로 시트를 나누고 싶을 때만 바꾸세요.</p>
+<button class="btn full" id="sOk">저장</button></div></div>
+<script>
+const $=id=>document.getElementById(id),Q=new URLSearchParams(location.search),DEMO=Q.has("demo");
+const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+let API=ls.get("mindb_api")||"https://script.google.com/macros/s/AKfycbxyReqZUc3o6bZoR0HqrM5BaeHFM8tyLjgIRcJSzu1ym12ITjPUBRYZzrvZ74H0n75w/exec";
+let CODE=Q.get("code")||ls.get("mindb_code")||"MIND",ROWS=[],BAN="전체",VIEW=0,L=[];
+const WX={"맑음":"☀️","구름 조금":"⛅","비":"🌧️","번개":"⚡","무지개":"🌈"};
+const TY={A:["탐구형 분석가","#1554CA"],B:["공감형 상담가","#FF6B35"],C:["추진형 리더","#33394C"],D:["창의형 아이디어 뱅크","#2E9E6B"]};
+const VIEWS=["강점 갤러리","추리 노트","오늘의 한 문장"];
+const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
+const studentURL=()=>location.href.replace(/board\.html.*$/,"").replace(/[?#].*$/,"")+(CODE==="MIND"?"":"index.html?c="+encodeURIComponent(CODE));
+const tn=r=>(r.type||"").split("").filter(k=>TY[k]).map(k=>TY[k][0]).join(" · "),tc=r=>TY[(r.type||"")[0]]?TY[r.type[0]][1]:"#8A94A6";
+const st=r=>[r.w0,r.w1,r.w2].map(x=>(x||"").trim()).filter(Boolean),idn=r=>`<span class="idn">${esc(r.ban)}반 ${esc(r.no)}번</span>`;
+const DEMO_ROWS=[
+ {ban:"2-1",no:3,wx:"맑음",wx_why:"체육대회가 재미있었어요",type:"B",sc:[4,8,5,6],w0:"공감",y0:"친구가 울 때 옆에 있어 줬기 때문이다",w1:"경청",w2:"유머",rp:["눈을 맞추고 끝까지 들어 주었다"],rp_word:"많이 속상했겠다",d_clue:"구겨진 시험지, 슬픈 얼굴 메모, 먹다 만 초콜릿",d_guess:"시험을 망쳐서 우울한 친구일 것 같다",b_clue:"체크 가득한 플래너, 색깔별 파일",b_guess:"꼼꼼한 반장일 것 같다",one:"끝까지 듣는 것이 공감의 시작이라는 것"},
+ {ban:"2-1",no:11,wx:"구름 조금",type:"A",sc:[9,4,6,5],w0:"관찰력",w1:"끈기",w2:"분석력",d_clue:"농구공 열쇠고리, 엉킨 이어폰, 수건",d_guess:"운동을 좋아하고 덜렁대는 편일 것 같다",one:"한 가지 단서로 사람을 단정하면 안 된다는 것"},
+ {ban:"2-1",no:17,wx:"무지개",type:"CD",sc:[5,5,7,7],w0:"실행력",w1:"상상력",w2:"책임감",one:"내 강점이 생각보다 많다는 것"},
+ {ban:"2-2",no:5,wx:"비",wx_why:"잠을 못 자서 피곤해요",type:"D",sc:[3,6,4,9],w0:"표현력",w1:"상상력",w2:"도전",b_clue:"우정 팔찌 2개, 사탕 봉지, 밴드 파우치",b_guess:"친구를 잘 챙기는 다정한 사람일 것 같다",one:"혈액형 성격설이 바넘 효과라는 것"},
+ {ban:"2-2",no:8,wx:"맑음",type:"C",sc:[4,5,9,3],w0:"책임감",w1:"리더십"},
+ {ban:"2-2",no:20,wx:"번개",type:"",sc:null}];
+async function load(){
+ if(DEMO){ROWS=DEMO_ROWS.map(x=>({...x,at:new Date()}));return render()}
+ try{const r=await fetch(API+"?code="+encodeURIComponent(CODE)+"&t="+Date.now());const j=await r.json();
+  ROWS=(j.rows||[]).map(x=>{let o={};try{o=JSON.parse(x.json)}catch(e){}o.at=x.at;return o}).filter(o=>o.ban&&o.no);
+  $("upd").textContent="업데이트 "+new Date().toLocaleTimeString("ko-KR",{hour:"2-digit",minute:"2-digit"});render()}
+ catch(e){$("upd").textContent="불러오기 실패 — 인터넷/설정 확인"}}
+function rank(el,arr,deco){const m={};arr.flat().forEach(v=>v&&(m[v]=(m[v]||0)+1));const top=Object.entries(m).sort((a,b)=>b[1]-a[1]).slice(0,7),mx=top[0]?top[0][1]:1;
+ el.innerHTML=top.length?top.map(([k,v])=>{const[d,c]=deco?deco(k):[k,""];return `<div>${esc(d)}<i style="width:${v/mx*100}%;${c?"background:"+c:""}"></i></div><em>${v}</em>`}).join(""):'<span class="tip">아직 없어요</span>'}
+function render(){
+ const bans=["전체",...[...new Set(ROWS.map(r=>r.ban))].sort()];if(!bans.includes(BAN))BAN="전체";
+ $("tabs").innerHTML=bans.map(b=>`<button class="${b===BAN?"on":""}">${b==="전체"?"전체":esc(b)+"반"}</button>`).join("");
+ $("tabs").querySelectorAll("button").forEach((b,i)=>b.onclick=()=>{BAN=bans[i];render()});
+ $("views").innerHTML=VIEWS.map((v,i)=>`<button class="${i===VIEW?"on":""}">${v}</button>`).join("");
+ $("views").querySelectorAll("button").forEach((b,i)=>b.onclick=()=>{VIEW=i;render()});
+ L=ROWS.filter(r=>BAN==="전체"||r.ban===BAN).sort((a,b)=>a.ban<b.ban?-1:a.ban>b.ban?1:a.no-b.no);
+ $("cnt").textContent="제출 "+L.length+"명";$("code").textContent="수업 "+CODE+(DEMO?" (예시 데이터)":"");
+ rank($("rW"),L.map(r=>r.wx),k=>[(WX[k]||"")+" "+k,""]);rank($("rT"),L.map(r=>(r.type||"").split("")),k=>[k+" "+(TY[k]?TY[k][0]:""),TY[k]?TY[k][1]:""]);rank($("rS"),L.map(st));
+ const done=r=>[r.wx,r.type,st(r).length,(r.rp||[]).length||r.rp_word,r.d_guess||r.b_guess,r.one].map(x=>`<u class="${x?"on":""}"></u>`).join("");
+ let h="";
+ if(VIEW===0)h=L.map((r,i)=>`<div class="tm" data-i="${i}"><div class="hd" style="background:${tc(r)}">${r.type?`<img src="img/type_${r.type[0].toLowerCase()}.jpg" alt="">`:""}<div><small>${idn(r)}</small><b>${esc(tn(r))||"(검사 진행 중)"}</b></div><span>${WX[r.wx]||""}</span></div>
+  <div class="bd">${st(r).map(t=>`<span class="tg">${esc(t)}</span>`).join("")||'<span class="tip">강점 작성 전</span>'}<div class="at">${done(r)}<em>${r.at?new Date(r.at).toLocaleTimeString("ko-KR",{hour:"2-digit",minute:"2-digit"}):""}</em></div></div></div>`).join("");
+ if(VIEW===1)h=L.map((r,i)=>r.d_guess||r.b_guess||r.d_clue||r.b_clue?`<div class="tm pfc" data-i="${i}"><div class="hd" style="background:#33394C"><div><small>${idn(r)}</small><b>추리 노트</b></div><span>🕵️</span></div><div class="bd">
+  ${r.d_clue||r.d_guess?`<b>① 책상의 주인</b><p>${esc(r.d_clue)}${r.d_guess?" → <b style='color:var(--o)'>"+esc(r.d_guess)+"</b>":""}</p>`:""}${r.b_clue||r.b_guess?`<b>② 가방의 주인</b><p>${esc(r.b_clue)}${r.b_guess?" → <b style='color:var(--o)'>"+esc(r.b_guess)+"</b>":""}</p>`:""}</div></div>`:"").join("");
+ if(VIEW===2)h=L.map((r,i)=>r.one?`<div class="one" data-i="${i}">나는 오늘 <span style="color:var(--b)">${esc(r.one)}</span>을(를) 알게 되었다.<small>${idn(r)} ${esc(tn(r))}</small></div>`:"").join("");
+ $("grid").innerHTML=h||`<div class="empty">${L.length?"이 보기에 해당하는 답안이 아직 없어요.":"아직 제출한 학생이 없어요.<br>학생들이 활동지에서 「저장하고 다음으로」를 누르면 여기에 나타나요."}</div>`;
+ $("grid").querySelectorAll("[data-i]").forEach(c=>c.onclick=()=>big(L[+c.dataset.i]))}
+function big(r){const b=(t,v,c)=>v?`<div class="${c||""}"><b>${t}</b>${esc(v)}</div>`:"";
+ $("big").innerHTML=`<div class="hd" style="background:${tc(r)}">${r.type?`<img src="img/type_${r.type[0].toLowerCase()}.jpg" alt="">`:""}<div><small>${idn(r)} ${WX[r.wx]||""} ${esc(r.wx)}</small><h2>${esc(tn(r))||"(검사 진행 중)"}</h2></div></div><div class="cvs">
+ ${b("① 마음 날씨 — 이유 (선생님 확인용)",r.wx_why,"w")}${r.sc?b("② 미니 검사 점수","ABCD".split("").map((k,i)=>k+" "+TY[k][0]+" "+r.sc[i]+"점").join("  ·  "),"w"):""}
+ ${[0,1,2].map(i=>b("③ 강점 "+(i+1),r["w"+i]?r["w"+i]+(r["y"+i]?"\n왜냐하면 "+r["y"+i]:""):"")).join("")}
+ ${b("④ 롤플레이 — 잘한 점",(r.rp||[]).join("\n"))}${b("④ 가장 힘이 된 한마디",r.rp_word)}
+ ${b("⑤ 책상의 주인",[r.d_clue,r.d_guess&&"→ "+r.d_guess].filter(Boolean).join("\n"))}${b("⑤ 가방의 주인",[r.b_clue,r.b_guess&&"→ "+r.b_guess].filter(Boolean).join("\n"))}
+ ${b("⑥ 오늘의 한 문장",r.one&&"나는 오늘 "+r.one+"을(를) 알게 되었다.","w y")}${b("⑥ 3분 경청 대화 미션",[r.m_who&&"상대: "+r.m_who,r.m_feel].filter(Boolean).join("\n"),"w y")}</div><p class="tip" style="padding:0 28px 18px">화면을 누르면 닫혀요</p>`;$("ov").classList.add("on")}
+$("ov").onclick=()=>$("ov").classList.remove("on");
+$("bRe").onclick=load;
+$("bAn").onclick=()=>{$("bAn").textContent=document.body.classList.toggle("anon")?"번호 보이기":"번호 가리기"};
+$("bQR").onclick=()=>{$("qrBox").innerHTML="";new QRCode($("qrBox"),{text:studentURL(),width:280,height:280});$("qrUrl").textContent=studentURL();$("mQR").classList.add("on")};
+$("bSet").onclick=()=>{$("iCode").value=CODE;$("iApi").value=API;$("mSet").classList.add("on")};
+$("sOk").onclick=()=>{const c=$("iCode").value.trim(),a=$("iApi").value.trim();if(!c||!a)return alert("두 칸을 모두 적어 주세요.");CODE=c;API=a;ls.set("mindb_code",c);ls.set("mindb_api",a);$("mSet").classList.remove("on");load()};
+load();if(!DEMO)setInterval(load,15000);
+</script></body></html>

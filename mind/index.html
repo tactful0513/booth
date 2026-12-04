@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>마음 탐험 활동지</title><link rel="stylesheet" href="s.css">
+<style>
+.hero{background:#EAF1FF;border-bottom:1px solid var(--line)}.hero img{display:block;width:100%;max-width:720px;height:150px;object-fit:cover;margin:auto}
+header .top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.pill{font-size:12px;background:rgba(255,255,255,.2);padding:3px 10px;border-radius:99px;font-weight:700;cursor:pointer}
+.nav{position:sticky;top:0;z-index:20;background:var(--bg);display:flex;gap:6px;padding:8px 16px;max-width:752px;margin:auto;overflow-x:auto}
+.nav button{flex:none;border:1.5px solid #CBD5E4;background:#fff;border-radius:999px;padding:7px 12px;font-size:13px;font-weight:800;color:var(--sub)}
+.nav button.on{background:var(--b);border-color:var(--b);color:#fff}
+section{display:none}section.on{display:block}
+h2 b{background:var(--b)}
+.wx{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.wx button{border:2px solid var(--line);background:#fff;border-radius:14px;padding:10px 2px 8px;font-weight:800;font-size:12px;color:var(--ink)}
+.wx button span{display:block;font-size:30px;line-height:1.2}.wx button.on{border-color:var(--b);background:#EAF1FF;box-shadow:0 0 0 2px var(--b) inset}
+#wxd{min-height:22px;font-weight:700;color:var(--b);font-size:14px;margin:10px 0 0;text-align:center}
+.q{padding:12px 0;border-top:1px solid var(--line)}.q:first-child{border-top:0;padding-top:2px}.q p{margin:0 0 8px;font-size:16px;font-weight:700}.q p b{color:var(--b)}
+.sc{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.sc button{border:1.5px solid #CBD5E4;background:#fff;border-radius:12px;padding:6px 0 5px;font-size:17px;font-weight:900;color:var(--sub);line-height:1.2}
+.sc button small{display:block;font-size:11px;font-weight:700}.sc button.on{background:var(--b);border-color:var(--b);color:#fff}
+#qp{background:var(--b);color:#fff;font-weight:800;font-size:13px;border-radius:99px;padding:4px 12px;display:inline-block}
+#res{display:none}
+.ty{display:grid;grid-template-columns:104px 1fr;gap:12px;align-items:center;border-radius:16px;padding:12px;margin-bottom:8px;background:#F2F4FC}
+.ty img{width:104px;height:104px;border-radius:14px;object-fit:cover;background:#fff}
+.ty small{font-weight:800;font-size:12px}.ty h3{margin:0 0 4px;font-size:20px}.ty p{margin:0;font-size:14px}
+.ty .tg{display:inline-block;background:#fff;border-radius:99px;padding:2px 9px;font-size:12px;font-weight:800;margin:6px 4px 0 0}
+.bars{display:grid;grid-template-columns:22px 1fr 34px;gap:6px 8px;align-items:center;font-weight:800;font-size:14px;margin-top:10px}
+.bars i{display:block;height:12px;border-radius:9px}.bars div{background:#EEF1F6;border-radius:9px}
+.stg{display:grid;grid-template-columns:1fr;gap:6px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.stg span{font-weight:900;color:var(--b);font-size:14px}
+.ck{display:grid;gap:6px}.ck button{display:flex;gap:10px;align-items:center;text-align:left;border:1.5px solid #CBD5E4;background:#fff;border-radius:12px;padding:10px 12px;font-size:15px;font-weight:700;color:var(--ink)}
+.ck button::before{content:"";flex:none;width:20px;height:20px;border:2px solid #CBD5E4;border-radius:6px;background:#fff}
+.ck button.on{border-color:var(--g);background:#EAF7F1}.ck button.on::before{content:"✓";border-color:var(--g);background:var(--g);color:#fff;font-size:14px;line-height:17px;text-align:center;font-weight:900}
+.pf img{display:block;width:100%;border-radius:12px;cursor:zoom-in}
+.yel{background:#FFF8E1;border-color:#FFE08A}
+.fill{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-weight:800;font-size:16px}.fill input{flex:1;min-width:160px}
+#zoom img{max-width:100%;max-height:92vh;border-radius:12px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1B2333;color:#fff;padding:12px 18px;border-radius:12px;font-weight:700;font-size:15px;z-index:99;display:none;max-width:90%}
+#gate{position:fixed;inset:0;background:rgba(10,20,50,.6);z-index:60;display:none;align-items:center;justify-content:center;padding:16px}
+#gate .card{max-width:420px;width:100%}.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+</style></head><body>
+<header><div><div class="top"><h1>🔍 마음 탐험 활동지</h1><span class="pill" id="who">반·번호 설정 ✎</span></div>
+<p>말 안 해도 네 마음이 보여? — 심리검사·프로파일링으로 떠나는 마음 탐험</p></div></header>
+<div class="hero"><img src="img/hero.jpg" alt=""></div>
+<nav class="nav" id="nav"><button>1. 마음 날씨</button><button>2. 미니 검사</button><button>3. 강점 3가지</button><button>4. 롤플레이</button><button>5. 추리 노트</button><button>6. 마무리</button></nav>
+<main>
+<section>
+<h2><b>1</b>요즘 내 마음 날씨는?</h2>
+<p class="lead">요즘 내 마음과 가장 가까운 날씨를 하나 골라 보세요.</p>
+<div class="card"><div class="wx" id="wx"></div><p id="wxd"></p>
+<label>그 이유는? <span class="tip">(선택 · 적고 싶은 만큼만)</span></label><textarea id="wx_why" placeholder="예: 시험이 끝나서 홀가분해요"></textarea>
+<p class="tip">이 칸은 발표 화면에 띄우지 않고, 선생님만 확인해요.</p>
+<button class="btn full" data-send>💾 저장하고 다음으로</button></div>
+</section>
+
+<section>
+<h2><b>2</b>성격·강점 미니 검사</h2>
+<p class="lead">평소의 나를 떠올리며 솔직하게! 정답도, 좋고 나쁜 유형도 없어요.</p>
+<div class="card" id="qs"></div>
+<div id="qp">0 / 12 문항</div>
+<div class="card" id="res"></div>
+<p class="tip">※ 수업용 간이 체크리스트이며 정식 심리검사가 아닙니다. 결과는 나를 이해하는 참고 자료로만 활용해요.</p>
+<button class="btn full" data-send>💾 저장하고 다음으로</button>
+</section>
+
+<section>
+<h2><b>3</b>나의 강점 3가지</h2>
+<p class="lead" id="tyme">검사 결과와 평소 경험을 떠올려 나의 강점 3가지를 적어요.</p>
+<div class="card"><label style="margin-top:0">강점 단어 은행 <span class="tip">(누르면 빈칸에 들어가요)</span></label><div class="chips" id="bank"></div>
+<div class="ex">예) 나의 강점은 <b>'공감'</b>이다. 왜냐하면 친구가 시험을 망쳤을 때 끝까지 이야기를 들어 줬기 때문이다.</div>
+<div class="stg"><span>강점 1</span><input id="w0" maxlength="20" placeholder="나의 강점은 ○○이다"><textarea id="y0" placeholder="왜냐하면 ○○ 때 ○○ 했기 때문이다"></textarea></div>
+<div class="stg"><span>강점 2</span><input id="w1" maxlength="20" placeholder="나의 강점은 ○○이다"><textarea id="y1" placeholder="왜냐하면 ○○ 때 ○○ 했기 때문이다"></textarea></div>
+<div class="stg"><span>강점 3</span><input id="w2" maxlength="20" placeholder="나의 강점은 ○○이다"><textarea id="y2" placeholder="왜냐하면 ○○ 때 ○○ 했기 때문이다"></textarea></div>
+<button class="btn full" data-send>💾 저장하고 다음으로</button></div>
+</section>
+
+<section>
+<h2><b>4</b>또래상담 롤플레이 — 관찰자 메모</h2>
+<p class="lead">관찰자는 '평가'가 아니라 <b>'잘한 점 찾기'</b> 담당! 듣는 친구가 잘한 점을 모두 눌러요.</p>
+<div class="card"><div class="ck" id="rp"></div>
+<label>내가 들은 말 중 가장 힘이 된 한마디</label><input id="rp_word" placeholder="예: &quot;많이 속상했겠다&quot;">
+<p class="tip">친구의 고민 내용은 적지 않아요. (들은 이야기는 밖으로 옮기지 않기)</p>
+<button class="btn full" data-send>💾 저장하고 다음으로</button></div>
+</section>
+
+<section>
+<h2><b>5</b>프로파일링 추리 노트</h2>
+<p class="lead">"○○ 단서 때문에 △△일 것 같다" — 근거로 말해요. 사진을 누르면 크게 볼 수 있어요.</p>
+<div class="card pf"><label style="margin-top:0">① 이 책상의 주인은?</label><img src="img/desk.jpg" alt="책상 위 단서 사진">
+<label>내가 찾은 단서 (3개 이상)</label><textarea id="d_clue" placeholder="예: 구겨진 시험지, …"></textarea>
+<label>그래서 이런 사람일 것 같다</label><textarea id="d_guess" placeholder="성격 · 요즘 기분 · 고민을 추리해요"></textarea></div>
+<div class="card pf"><label style="margin-top:0">② 이 가방의 주인은?</label><img src="img/bag.jpg" alt="가방 속 단서 사진">
+<label>내가 찾은 단서 (3개 이상)</label><textarea id="b_clue" placeholder="예: 색깔별 파일, …"></textarea>
+<label>그래서 이런 사람일 것 같다</label><textarea id="b_guess" placeholder="어떤 성격일까요? 반에서 어떤 역할을 맡고 있을까요?"></textarea>
+<p class="tip">사진은 AI로 만든 수업용 가상 장면이에요.</p>
+<button class="btn full" data-send>💾 저장하고 다음으로</button></div>
+</section>
+
+<section>
+<h2><b>6</b>오늘의 한 문장 · 3분 경청 대화 미션</h2>
+<div class="card yel"><div class="fill">나는 오늘 <input id="one" maxlength="60" placeholder="예: 잘 듣는 것이 공감의 시작이라는 것"> 을(를) 알게 되었다.</div>
+<button class="btn full" data-send>📤 최종 제출 — 선생님께 보내기</button></div>
+<div class="card"><label style="margin-top:0">🏠 사후 미션 — 3분 경청 대화 <span class="tip">(이번 주 안에 도전!)</span></label>
+<p class="tip" style="margin:0 0 6px">가족이나 친구 한 사람의 이야기를 3분 동안 듣기 → 감정 읽어 주기 → 물어보기. 같은 휴대폰으로 이 페이지를 다시 열면 이어서 쓸 수 있어요.</p>
+<label>미션 상대</label><input id="m_who" maxlength="20" placeholder="예: 엄마, 동생, 단짝 친구">
+<label>느낀 점 한 줄</label><textarea id="m_feel" placeholder="예: 끝까지 들으니 엄마가 평소보다 이야기를 더 많이 해 주셨다"></textarea>
+<button class="btn w full" data-send>💾 미션 기록 보내기</button></div>
+<a class="btn o full" target="_blank" rel="noopener" href="https://docs.google.com/forms/d/e/1FAIpQLScs9z7rwvIRy-3DBUKushPNU-jnx_zJRTqWQoqLD9DrtgpuvA/viewform">📝 만족도 조사 하러 가기</a>
+</section>
+</main>
+<div class="overlay" id="zoom"><img alt=""></div>
+<div id="gate"><div class="card"><h2 style="margin-top:0">👋 나의 정보</h2>
+<div class="row3"><div><label>학년</label><select id="g_grade"><option>1</option><option>2</option><option>3</option></select></div>
+<div><label>반</label><input id="g_ban" inputmode="numeric" maxlength="2" placeholder="예: 3"></div>
+<div><label>번호</label><input id="g_no" inputmode="numeric" maxlength="2" placeholder="예: 12"></div></div>
+<label>이름 <span class="tip">(선택)</span></label><input id="g_name" maxlength="10" placeholder="적지 않아도 돼요">
+<p class="tip">선생님 화면에는 반·번호로만 보여요. 이름은 화면에 나오지 않아요.</p>
+<button class="btn full" id="g_ok">시작하기</button></div></div>
+<div class="toast" id="toast"></div>
+<footer>바로교육연구소 · 심리·프로파일링 진로 수업</footer>
+<script>
+const API="https://script.google.com/macros/s/AKfycbxyReqZUc3o6bZoR0HqrM5BaeHFM8tyLjgIRcJSzu1ym12ITjPUBRYZzrvZ74H0n75w/exec";
+const $=id=>document.getElementById(id),Q=new URLSearchParams(location.search);
+const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+if(Q.get("c"))ls.set("mind_code",Q.get("c"));
+const CODE=ls.get("mind_code")||"MIND",K="mind_state_"+CODE;
+const WX=[["맑음","☀️","기분 최고! 에너지가 넘쳐요"],["구름 조금","⛅","그냥 그래요, 평범한 하루"],["비","🌧️","조금 지치고 속상한 일이 있어요"],["번개","⚡","짜증 나고 예민해요"],["무지개","🌈","힘들었지만 좋아지는 중이에요"]];
+const QS=["궁금한 것은 끝까지 찾아봐야 마음이 편하다.","친구의 표정만 봐도 기분을 알 것 같다.","하기로 한 일은 미루지 않고 바로 시작한다.","남들과 다른 방법을 떠올리는 것이 재미있다.","친구의 달라진 점을 잘 알아챈다.","친구들이 나에게 고민을 자주 이야기한다.","모둠 활동에서 역할을 나누고 이끄는 편이다.","그림·글·영상으로 표현하는 것을 좋아한다.","문제를 풀 때 이유와 근거를 따져 본다.","누군가 속상해하면 나도 마음이 쓰인다.","목표를 정하면 끝까지 해내려고 한다.","새로운 것을 시도해 보는 것을 좋아한다."];
+const SC=["전혀 아니다","조금 그렇다","그런 편이다","매우 그렇다"];
+const TY={A:{n:"탐구형 분석가",c:"#1554CA",d:"궁금한 건 끝까지 파고들고, 작은 변화도 놓치지 않아요.",s:["관찰력","분석력","끈기"],j:"프로파일러 · 연구원"},
+ B:{n:"공감형 상담가",c:"#FF6B35",d:"친구의 마음을 잘 알아차리고 끝까지 들어 줘요.",s:["경청","공감","배려"],j:"상담심리사 · 교사"},
+ C:{n:"추진형 리더",c:"#33394C",d:"정한 일은 바로 시작하고 끝까지 해내요.",s:["실행력","책임감","리더십"],j:"기획자 · 팀 리더"},
+ D:{n:"창의형 아이디어 뱅크",c:"#2E9E6B",d:"남다른 방법을 떠올리고 표현하는 걸 즐겨요.",s:["상상력","표현력","도전"],j:"디자이너 · 크리에이터"}};
+const BANK=["관찰력","끈기","분석력","꼼꼼함","공감","배려","경청","유머","실행력","책임감","상상력","표현력","리더십","도전"];
+const RP=["눈을 맞추고 끝까지 들어 주었다","감정을 읽어 주는 말을 했다 (\"속상했겠다\")","질문으로 마음을 물어봐 주었다","충고·비교·화제 돌리기를 하지 않았다"];
+const F=["wx_why","w0","y0","w1","y1","w2","y2","rp_word","d_clue","d_guess","b_clue","b_guess","one","m_who","m_feel"];
+let S={};try{S=JSON.parse(ls.get(K)||"{}")}catch(e){}
+if(!Array.isArray(S.q)||S.q.length!==12)S.q=Array(12).fill(null);S.rp=S.rp||[];
+const save=()=>ls.set(K,JSON.stringify(S));
+F.forEach(k=>{$(k).value=S[k]||"";$(k).oninput=()=>{S[k]=$(k).value;save()}});
+// 1. 마음 날씨
+$("wx").innerHTML=WX.map(([n,e])=>`<button data-n="${n}"><span>${e}</span>${n}</button>`).join("");
+const wx=()=>{$("wx").querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.n===S.wx));const w=WX.find(x=>x[0]===S.wx);$("wxd").textContent=w?w[2]:""};
+$("wx").querySelectorAll("button").forEach(b=>b.onclick=()=>{S.wx=b.dataset.n;save();wx()});wx();
+// 2. 미니 검사: 문항 i는 i%4번째 유형(A·B·C·D)에 더해진다
+const score=()=>[0,1,2,3].map(c=>S.q.reduce((a,v,i)=>a+(i%4===c?(v||0):0),0));
+$("qs").innerHTML=QS.map((t,i)=>`<div class="q"><p><b>${i+1}.</b> ${t}</p><div class="sc">${SC.map((s,v)=>`<button data-i="${i}" data-v="${v}" class="${S.q[i]===v?"on":""}">${v}<small>${s}</small></button>`).join("")}</div></div>`).join("");
+$("qs").querySelectorAll("button").forEach(b=>b.onclick=()=>{S.q[+b.dataset.i]=+b.dataset.v;b.parentNode.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));result()});
+function result(){const n=S.q.filter(v=>v!==null).length,sc=score();$("qp").textContent=n<12?`${n} / 12 문항 — 모두 답하면 결과가 나와요`:"12 / 12 문항 완료!";
+ if(n<12){S.type="";save();$("res").style.display="none";return}
+ const mx=Math.max(...sc),top="ABCD".split("").filter((k,i)=>sc[i]===mx);S.type=top.join("");S.sc=sc;save();
+ $("res").innerHTML=`<label style="margin-top:0">🎉 나의 대표 유형${top.length>1?" <span class='tip'>(점수가 같으면 모두 내 유형!)</span>":""}</label>`+top.map(k=>{const t=TY[k];return `<div class="ty"><img src="img/type_${k.toLowerCase()}.jpg" alt=""><div><small style="color:${t.c}">${k} 유형</small><h3 style="color:${t.c}">${t.n}</h3><p>${t.d}</p>${t.s.map(x=>`<span class="tg" style="color:${t.c}">${x}</span>`).join("")}<p class="tip" style="margin-top:6px">어울리는 일: ${t.j}</p></div></div>`}).join("")
+  +`<div class="bars">${"ABCD".split("").map((k,i)=>`<span style="color:${TY[k].c}">${k}</span><div><i style="width:${sc[i]/9*100}%;background:${TY[k].c}"></i></div><span>${sc[i]}점</span>`).join("")}</div>`;
+ $("res").style.display="block";tyme()}
+// 3. 강점
+const tyme=()=>{if(S.type)$("tyme").innerHTML=`내 대표 유형은 <b>${S.type.split("").map(k=>TY[k].n).join(" · ")}</b>! 검사 결과와 평소 경험을 떠올려 강점 3가지를 적어요.`};
+$("bank").innerHTML=BANK.map(w=>`<button>${w}</button>`).join("");
+$("bank").querySelectorAll("button").forEach(b=>b.onclick=()=>{const k=["w0","w1","w2"].find(k=>!$(k).value.trim());if(!k)return toast("강점 3칸이 모두 찼어요. 바꾸려면 칸을 지워 주세요");$(k).value=S[k]=b.textContent;save();$("y"+k[1]).focus()});
+result();
+// 4. 롤플레이
+$("rp").innerHTML=RP.map(t=>`<button class="${S.rp.includes(t)?"on":""}">${t.replace(/"/g,"&quot;")}</button>`).join("");
+$("rp").querySelectorAll("button").forEach((b,i)=>b.onclick=()=>{b.classList.toggle("on");S.rp=RP.filter((t,j)=>$("rp").children[j].classList.contains("on"));save()});
+// 5. 사진 확대
+document.querySelectorAll(".pf img").forEach(im=>im.onclick=()=>{$("zoom").firstChild.src=im.src;$("zoom").classList.add("on")});$("zoom").onclick=()=>$("zoom").classList.remove("on");
+// 단계 이동
+const secs=[...document.querySelectorAll("section")],navs=[...document.querySelectorAll("#nav button")];
+const go=n=>{secs.forEach((s,i)=>s.classList.toggle("on",i===n));navs.forEach((b,i)=>b.classList.toggle("on",i===n));S.step=n;save();navs[n].scrollIntoView({block:"nearest",inline:"center"});const hr=document.querySelector(".hero"),top=hr.offsetTop+hr.offsetHeight;if(scrollY>top)window.scrollTo(0,top)};
+navs.forEach((b,i)=>b.onclick=()=>go(i));go(Math.min(S.step||0,5));
+// 반·번호
+const who=()=>$("who").textContent=S.ban&&S.no?`${S.ban}반 ${S.no}번 ✎`:"반·번호 설정 ✎";
+const gate=()=>{const[g,b]=(S.ban||"-").split("-");if(g)$("g_grade").value=g;$("g_ban").value=b||"";$("g_no").value=S.no||"";$("g_name").value=ls.get("mind_name")||"";$("gate").style.display="flex"};
+$("g_ok").onclick=()=>{const b=parseInt($("g_ban").value),n=parseInt($("g_no").value);if(!(b>0)||!(n>0))return toast("반과 번호를 숫자로 적어 주세요");S.ban=$("g_grade").value+"-"+b;S.no=n;save();ls.set("mind_name",$("g_name").value.trim());who();$("gate").style.display="none"};
+$("who").onclick=gate;who();if(!S.ban||!S.no)gate();
+let tt;function toast(m){const t=$("toast");t.textContent=m;t.style.display="block";clearTimeout(tt);tt=setTimeout(()=>t.style.display="none",2600)}
+// 선생님께 보내기 (구글 시트: 키가 같으면 최신 내용으로 덮어씀. 이름은 시트에만 남고 선생님 화면(_json)에는 넣지 않음)
+async function send(btn){
+ if(!S.ban||!S.no){gate();return toast("반·번호를 먼저 적어 주세요")}
+ const sc=S.type?score():null,next=secs.indexOf(btn.closest("section"))+1;
+ const r={"수업코드":CODE,"키":[CODE,S.ban,S.no].join("|"),"반":S.ban,"번호":S.no,"이름":ls.get("mind_name")||"","마음날씨":S.wx||"","유형":S.type||"","점수":sc?"ABCD".split("").map((k,i)=>k+sc[i]).join(" "):"",
+  "강점":[S.w0,S.w1,S.w2].filter(Boolean).join(", "),"한문장":S.one||"","_json":JSON.stringify(S)};
+ const body=JSON.stringify(r),t=btn.textContent;btn.disabled=true;btn.textContent="보내는 중…";let ok=true;
+ try{const res=await fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body});const j=await res.json();if(!j.ok)throw 0;toast("✅ 선생님께 보냈어요!")}
+ catch(e){try{await fetch(API,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body});toast("📤 보냈어요! (선생님 화면에 안 보이면 다시 눌러 주세요)")}catch(e2){ok=false;toast("보내기 실패: 인터넷 연결을 확인해 주세요 (내용은 이 기기에 저장돼 있어요)")}}
+ btn.disabled=false;btn.textContent=t;if(ok&&next<secs.length)go(next)}
+document.querySelectorAll("[data-send]").forEach(b=>b.onclick=()=>send(b));
+</script></body></html>
