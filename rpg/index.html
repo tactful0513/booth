@@ -14,7 +14,7 @@
 html,body{height:100%;overflow:hidden;background:var(--night)}
 body{font-family:"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:var(--txt);letter-spacing:-.02em;-webkit-user-select:none;user-select:none;touch-action:none;overscroll-behavior:none}
 button,input{font:inherit;color:inherit;letter-spacing:inherit}
-button{border:0;background:none;cursor:pointer}
+button{border:0;background:none;cursor:pointer;touch-action:manipulation}
 [hidden]{display:none!important}
 
 /* ---------- game stage ---------- */
@@ -335,13 +335,42 @@ document.querySelectorAll('.pb[data-k]').forEach(b=>{
 $('#ctx').addEventListener('pointerdown',e=>{e.preventDefault();press('act')});
 cv.addEventListener('pointerdown',e=>{e.preventDefault();if(G&&G.dlg)advance();else if(G&&G.ctx)press('act')});
 $('#dlg').addEventListener('pointerdown',e=>{e.preventDefault();advance()});
-addEventListener('gesturestart',e=>e.preventDefault());
+/* iOS Safari ignores user-scalable=no, so two thumbs on the pad read as a pinch and quick taps as a
+   double-tap zoom. Block both here; if the page still ends up zoomed, fit() shrinks it back. */
+const vv=window.visualViewport,zoomed=()=>!!(vv&&vv.scale>1.02);
+{
+  let lastTap=0,sx=0,sy=0,moved=false;
+  document.addEventListener('touchstart',e=>{
+    const t=e.touches[0];sx=t.clientX;sy=t.clientY;moved=e.touches.length>1;
+    if(e.touches.length>1){if(!zoomed())e.preventDefault();return}
+    // the play screen is driven by pointer events, so its taps never need the browser's own handling
+    if(e.target.closest('#app')&&!e.target.closest('#menuBtn'))e.preventDefault();
+  },{passive:false});
+  document.addEventListener('touchmove',e=>{
+    const t=e.touches[0];if(Math.abs(t.clientX-sx)>10||Math.abs(t.clientY-sy)>10)moved=true;
+    if(e.touches.length>1&&!zoomed())e.preventDefault();
+  },{passive:false});
+  document.addEventListener('touchend',e=>{
+    if(e.touches.length||moved)return;
+    const quick=e.timeStamp-lastTap<400;lastTap=e.timeStamp;
+    if(!quick||!e.cancelable||e.target.closest('input'))return;
+    e.preventDefault(); // second tap of a double-tap: stop the zoom, but still press the button
+    const b=e.target.closest('button');if(b&&!b.disabled&&(b.id==='menuBtn'||!b.closest('#app')))b.click();
+  },{passive:false});
+  ['gesturestart','gesturechange','gestureend'].forEach(n=>document.addEventListener(n,e=>{if(!zoomed())e.preventDefault()},{passive:false}));
+}
+function fit(){ // zoomed anyway (old browser, accessibility zoom): draw the page at 1/scale over the visible area
+  if(!vv)return;const b=document.body.style,z=vv.scale>1.01;
+  b.transformOrigin='0 0';b.transform=z?`translate(${vv.offsetLeft}px,${vv.offsetTop}px) scale(${1/vv.scale})`:'';
+  b.width=z?vv.width*vv.scale+'px':'';b.height=z?vv.height*vv.scale+'px':'';
+}
+if(vv){vv.addEventListener('resize',fit);vv.addEventListener('scroll',fit)}
 addEventListener('contextmenu',e=>e.preventDefault());
 
 /* ================= layout ================= */
 function resize(){
-  const r=$('#view').getBoundingClientRect();if(!r.width||!r.height)return;
-  let w=r.width,h=r.height;const a=w/h;
+  const v=$('#view');let w=v.clientWidth,h=v.clientHeight;if(!w||!h)return; // client size: unaffected by fit()
+  const a=w/h;
   if(a>MAXVW/H)w=h*MAXVW/H;else if(a<1.15)h=w/1.15;
   const dpr=Math.min(window.devicePixelRatio||1,3);
   cv.style.width=w+'px';cv.style.height=h+'px';
@@ -876,8 +905,8 @@ function showResult(){
   if(!b||score>b.score){try{localStorage.setItem('rpg_gate_best',JSON.stringify({nick:G.nick,score,rank,cls:G.cls}))}catch(e){}$('#rTitle').textContent='🎉 최고 기록 달성!'}else $('#rTitle').textContent='게이트 봉인 성공!';
   $('#ctx').hidden=true;show('result');
 }
-$('#goSelect').onclick=()=>{ac();sfx('ui');buildCards();show('select')};
-$('#goPlay').onclick=()=>{sfx('portal');show('');resize();newGame(pick)};
+$('#goSelect').onclick=()=>{$('#nick').blur();ac();sfx('ui');buildCards();show('select')};
+$('#goPlay').onclick=()=>{$('#nick').blur();sfx('portal');show('');resize();newGame(pick)};
 $('#rAgain').onclick=()=>{sfx('ui');buildCards();show('select')};
 $('#rHome').onclick=()=>{sfx('ui');toTitle()};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&G&&G.scene==='play'&&!G.dlg&&!G.paused){G.paused=true;$('#menu').classList.add('on')}});
