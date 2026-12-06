@@ -136,7 +136,7 @@ h1 em{font-style:normal;color:#FFC93C}
   <div class="badge"><i></i>훈련 상황 · 응급의학 체험</div>
   <h1>트리아지 <em>출동</em></h1>
   <div class="hero"><img src="scene.jpg" alt="체육관 사고 현장 그림"><div class="cap">구급대가 오기 전, 내가 먼저 환자를 분류해요</div></div>
-  <p class="lead">환자를 살펴보고 30초 안에<br><b style="color:#fff">색깔 카드</b>를 골라 붙이세요!<br><span style="font-size:12.5px">🔊 소리를 켜면 긴박한 배경음악이 나와요</span></p>
+  <p class="lead">환자를 살펴보고 30초 안에<br><b style="color:#fff">색깔 카드</b>를 골라 붙이세요!<br><span style="font-size:12.5px">🔊 휴대폰 음량(미디어 소리)을 올리면 긴박한 배경음악이 나와요</span></p>
   <input class="nick" id="nick" maxlength="10" placeholder="닉네임 또는 모둠 이름 (선택)" autocomplete="off">
   <button class="card mode" data-stage="0"><div class="ic">🏟️</div><div><b>1단계 · 체육관 관람석 사고</b><span>환자 8명 · 1명에 30초</span><small id="best0"></small></div><div class="go">›</div></button>
   <button class="card mode" data-stage="1"><div class="ic">🚌</div><div><b>2단계 · 통학 버스 사고</b><span>환자 8명 · 1명에 20초 · 순서 랜덤</span><small id="best1"></small></div><div class="go">›</div></button>
@@ -238,14 +238,22 @@ const $=s=>document.querySelector(s);
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const show=id=>document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));
 const pill=c=>`<span class="pill t${c}">${C[c][0]}</span>`;
-let AC;function ac(){AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();return AC}
+// 아이폰은 옆면 무음 스위치가 켜져 있으면 웹 소리가 통째로 꺼져요 → '재생' 방식으로 바꿔 무음 스위치와 상관없이 나게 해요
+// ponytail: iOS 16.4 이상만 지원. 더 옛 기기까지 챙기려면 소리 없는 <audio>를 함께 트는 방식을 추가
+try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+let AC;function ac(){
+  if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();   // 첫 탭 안에서 빈 소리를 한 번 틀어 휴대폰 오디오 잠금을 풀어요
+    try{const s=AC.createBufferSource();s.buffer=AC.createBuffer(1,1,22050);s.connect(AC.destination);s.start(0)}catch(e){}}
+  if(AC.state!=='running')AC.resume();   // suspended뿐 아니라 전화·화면 전환 뒤의 interrupted도 깨워요
+  return AC}
 // BGM: 140BPM 16마디 반복. 파일 앞뒤 0.5초는 여유분이라 0.25 ~ 0.25+LOOP 구간만 반복해요(이음매 없음)
-const LOOP=27.428571,VOL=.4;let bgmBuf,bgmSrc,bgmGain,muted=!!store.get('triage_mute');
-const bgmData=fetch('bgm.mp3').then(r=>r.ok?r.arrayBuffer():null).catch(()=>null);
+const LOOP=27.428571,VOL=.8;let bgmBuf,bgmSrc,bgmGain,muted=!!store.get('triage_mute');
+const bgmLoad=()=>fetch('bgm.mp3').then(r=>r.ok?r.arrayBuffer():null).catch(()=>null);let bgmData=bgmLoad();
 async function bgmStart(){
   if(bgmSrc||muted)return;
   try{const a=ac();   // 탭한 순간(사용자 동작) 안에서 먼저 깨워야 휴대폰에서 소리가 나요
-    if(!bgmBuf){const d=await bgmData;if(!d)return;bgmBuf=await new Promise((ok,no)=>a.decodeAudioData(d.slice(0),ok,no))}
+    if(!bgmBuf){const d=await bgmData;if(!d){bgmData=bgmLoad();return}   // 내려받기에 실패했으면 다시 받아 두고 다음 환자 때 재시도
+      bgmBuf=await new Promise((ok,no)=>a.decodeAudioData(d.slice(0),ok,no))}
     if(bgmSrc||muted||!$('#play').classList.contains('on'))return;
     bgmGain=a.createGain();bgmGain.gain.value=VOL;bgmGain.connect(a.destination);
     bgmSrc=a.createBufferSource();bgmSrc.buffer=bgmBuf;bgmSrc.loop=true;bgmSrc.loopStart=.25;bgmSrc.loopEnd=.25+LOOP;bgmSrc.connect(bgmGain);bgmSrc.start(0,.25)}catch(e){}
@@ -280,7 +288,7 @@ function patient(){
   // 해설 창을 닫은 뒤(카드 크기가 정해진 뒤)에 재야 해요
   im.hidden=false;const fd=$('#find'),lf=fd.lastElementChild;if(lf.offsetTop+lf.offsetHeight>fd.offsetTop+fd.offsetHeight+1)im.hidden=true;   // 아주 작은 화면: 글이 다 안 들어가면 그림을 숨겨요(글이 우선)
   $('#combo').classList.toggle('on',G.combo>=2);$('#combo').textContent=`🔥 ${G.combo}연속`;
-  G.warn=false;bgmSet(VOL,1);G.t0=performance.now();tick();
+  G.warn=false;bgmStart();bgmSet(VOL,1);G.t0=performance.now();tick();
 }
 function tick(){
   cancelAnimationFrame(raf);
