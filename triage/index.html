@@ -135,7 +135,7 @@ h1 em{font-style:normal;color:#FFC93C}
   <div class="badge"><i></i>훈련 상황 · 응급의학 체험</div>
   <h1>트리아지 <em>출동</em></h1>
   <div class="hero"><img src="scene.jpg" alt="체육관 사고 현장 그림"><div class="cap">구급대가 오기 전, 내가 먼저 환자를 분류해요</div></div>
-  <p class="lead">환자를 살펴보고 30초 안에<br><b style="color:#fff">색깔 카드</b>를 골라 붙이세요!</p>
+  <p class="lead">환자를 살펴보고 30초 안에<br><b style="color:#fff">색깔 카드</b>를 골라 붙이세요!<br><span style="font-size:12.5px">🔊 소리를 켜면 긴박한 배경음악이 나와요</span></p>
   <input class="nick" id="nick" maxlength="10" placeholder="닉네임 또는 모둠 이름 (선택)" autocomplete="off">
   <button class="card mode" data-stage="0"><div class="ic">🏟️</div><div><b>1단계 · 체육관 관람석 사고</b><span>환자 8명 · 1명에 30초</span><small id="best0"></small></div><div class="go">›</div></button>
   <button class="card mode" data-stage="1"><div class="ic">🚌</div><div><b>2단계 · 통학 버스 사고</b><span>환자 8명 · 1명에 20초 · 순서 랜덤</span><small id="best1"></small></div><div class="go">›</div></button>
@@ -148,6 +148,7 @@ h1 em{font-style:normal;color:#FFC93C}
     <button class="x" id="quit" aria-label="그만하기">✕</button>
     <div class="mid"><span id="scn"></span><b id="cnt"></b></div>
     <div class="sc">점수<b id="sc">0</b></div>
+    <button class="x" id="mute" aria-label="배경음악 켜기/끄기"></button>
   </div>
   <div class="timer" id="timer"><i id="tbar"></i><span id="tnum"></span></div>
   <div class="card pt" id="pt">
@@ -234,7 +235,22 @@ const $=s=>document.querySelector(s);
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const show=id=>document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));
 const pill=c=>`<span class="pill t${c}">${C[c][0]}</span>`;
-let AC;function beep(f,d,t='sine'){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=t;o.frequency.value=f;g.gain.setValueAtTime(.15,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
+let AC;function ac(){AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();return AC}
+// BGM: 140BPM 16마디 반복. 파일 앞뒤 0.5초는 여유분이라 0.25 ~ 0.25+LOOP 구간만 반복해요(이음매 없음)
+const LOOP=27.428571,VOL=.4;let bgmBuf,bgmSrc,bgmGain,muted=!!store.get('triage_mute');
+const bgmData=fetch('bgm.mp3').then(r=>r.ok?r.arrayBuffer():null).catch(()=>null);
+async function bgmStart(){
+  if(bgmSrc||muted)return;
+  try{const a=ac();   // 탭한 순간(사용자 동작) 안에서 먼저 깨워야 휴대폰에서 소리가 나요
+    if(!bgmBuf){const d=await bgmData;if(!d)return;bgmBuf=await new Promise((ok,no)=>a.decodeAudioData(d.slice(0),ok,no))}
+    if(bgmSrc||muted||!$('#play').classList.contains('on'))return;
+    bgmGain=a.createGain();bgmGain.gain.value=VOL;bgmGain.connect(a.destination);
+    bgmSrc=a.createBufferSource();bgmSrc.buffer=bgmBuf;bgmSrc.loop=true;bgmSrc.loopStart=.25;bgmSrc.loopEnd=.25+LOOP;bgmSrc.connect(bgmGain);bgmSrc.start(0,.25)}catch(e){}
+}
+function bgmStop(){try{bgmSrc&&bgmSrc.stop()}catch(e){}bgmSrc=null}
+function bgmSet(vol,rate){if(!bgmSrc)return;const t=AC.currentTime;bgmGain.gain.setTargetAtTime(vol,t,.08);bgmSrc.playbackRate.setTargetAtTime(rate,t,.15)}
+function muteUI(){$('#mute').textContent=muted?'🔇':'🔊'}
+function beep(f,d,t='sine'){try{ac();const o=AC.createOscillator(),g=AC.createGain();o.type=t;o.frequency.value=f;g.gain.setValueAtTime(.15,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
 const vib=ms=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
 
 // 채점: 정답이면 100 + 남은 시간 보너스(최대 50) + 연속 보너스(최대 50)
@@ -246,7 +262,7 @@ function start(si){
   const st=STAGES[si],order=st.pts.map((_,i)=>i);
   if(st.shuffle)for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]]}
   G={si,st,order,i:0,score:0,combo:0,maxCombo:0,log:[],busy:false};
-  $('#scn').textContent=st.name;$('#sc').textContent='0';show('play');patient();
+  $('#scn').textContent=st.name;$('#sc').textContent='0';show('play');bgmStart();patient();
 }
 function patient(){
   const p=G.st.pts[G.order[G.i]];G.p=p;G.busy=false;
@@ -257,13 +273,14 @@ function patient(){
   const pt=$('#pt');pt.style.borderColor='#fff';pt.classList.remove('in');void pt.offsetWidth;pt.classList.add('in');
   $('#stamp').classList.remove('on');$('#fb').classList.remove('on');$('#pb').classList.remove('done');
   $('#combo').classList.toggle('on',G.combo>=2);$('#combo').textContent=`🔥 ${G.combo}연속`;
-  G.t0=performance.now();tick();
+  G.warn=false;bgmSet(VOL,1);G.t0=performance.now();tick();
 }
 function tick(){
   cancelAnimationFrame(raf);
   const sec=G.st.sec,left=Math.max(0,sec-(performance.now()-G.t0)/1000);
   $('#tbar').style.transform=`scaleX(${left/sec})`;$('#tnum').textContent=Math.ceil(left)+'초';
   $('#timer').classList.toggle('warn',left<=5);
+  if(left<=5&&!G.warn){G.warn=true;bgmSet(VOL,1.06)}   // 마지막 5초는 음악이 조금 빨라져요
   if(left<=0)return answer(null);
   raf=requestAnimationFrame(tick);
 }
@@ -273,7 +290,7 @@ function answer(c){
   let pt=0;
   if(ok){G.combo++;G.maxCombo=Math.max(G.maxCombo,G.combo);pt=scoreOf(sec-used,sec,G.combo);G.score+=pt;beep(880,.12);setTimeout(()=>beep(1320,.18),90);vib(30)}
   else{G.combo=0;beep(160,.35,'sawtooth');vib([60,50,60])}
-  G.log.push({p,c,ok,used});
+  G.log.push({p,c,ok,used});bgmSet(VOL*.4,1);   // 해설을 읽는 동안은 음악을 줄여요
   $('#sc').textContent=G.score;
   const col=getComputedStyle(document.documentElement).getPropertyValue('--'+p.c);
   $('#pt').style.borderColor=col;const s=$('#stamp');s.textContent=C[p.c].join(' ');s.style.background=col;s.style.color=p.c==='Y'?'#2A2100':'#fff';s.classList.add('on');
@@ -285,6 +302,7 @@ function answer(c){
   $('#pb').classList.add('done');$('#fb').classList.add('on');
 }
 function finish(){
+  bgmStop();
   const n=G.log.length,ok=G.log.filter(l=>l.ok).length,[g,t]=gradeOf(ok,n);
   const avg=G.log.reduce((s,l)=>s+l.used,0)/n;
   const under=G.log.filter(l=>l.c&&!l.ok&&RANK[l.c]>RANK[l.p.c]).length,over=G.log.filter(l=>l.c&&!l.ok&&RANK[l.c]<RANK[l.p.c]).length,late=G.log.filter(l=>!l.c).length;
@@ -305,7 +323,9 @@ function bests(){[0,1].forEach(i=>{const b=store.get('triage_best'+i);$('#best'+
 document.querySelectorAll('.mode').forEach(b=>b.onclick=()=>start(+b.dataset.stage));
 document.querySelectorAll('.tag').forEach(b=>b.onclick=()=>answer(b.dataset.c));
 $('#next').onclick=()=>{G.i++;G.i<G.order.length?patient():finish()};
-$('#quit').onclick=()=>{cancelAnimationFrame(raf);show('home')};
+$('#quit').onclick=()=>{cancelAnimationFrame(raf);bgmStop();show('home')};
+$('#mute').onclick=()=>{muted=!muted;store.set('triage_mute',muted);muteUI();muted?bgmStop():bgmStart()};muteUI();
+document.addEventListener('visibilitychange',()=>{if(AC)document.hidden?AC.suspend():AC.resume()});
 $('#again').onclick=()=>start(G.si);
 $('#toHome').onclick=()=>show('home');
 const sheet=on=>$('#dim').classList.toggle('on',on);
