@@ -85,12 +85,12 @@ h1 em{font-style:normal;color:#FFC93C}
 .fb.on{display:flex;animation:fin .3s both}
 .fb .res{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:900}
 .fb .res em{font-style:normal;margin-left:auto;font-size:15px;color:#E67E22}
-.fb .why{font-size:15px;font-weight:700;line-height:1.45}
+.fb .ans{display:flex;align-items:baseline;justify-content:center;gap:9px;padding:13px 10px;border-radius:17px;color:#fff;animation:anspop .45s cubic-bezier(.3,1.7,.5,1) both}.fb .ans small{font-size:13px;font-weight:800;opacity:.9}.fb .ans b{font-size:32px;font-weight:900;line-height:1.1}.fb .ans span{font-size:18px;font-weight:800}.fb .ans.tY{color:#2A2100}@keyframes anspop{from{transform:scale(.5);opacity:0}}.fb .why{font-size:15px;font-weight:700;line-height:1.45}
 .fb .tip{font-size:13.5px;color:var(--sub);font-weight:600;line-height:1.45}
 .pill{display:inline-block;padding:2px 9px;border-radius:8px;color:#fff;font-weight:900;font-size:.92em}
 .pill.tY{color:#2A2100}
 .play-bottom.done .ask,.play-bottom.done .tags{display:none}
-@media(max-height:720px){.tags{grid-template-columns:repeat(4,1fr);gap:7px}.tag{height:58px;padding:0 3px;flex-direction:column;flex-wrap:nowrap;align-items:center;justify-content:center;gap:1px;text-align:center}.tag::before{display:none}.tag b{font-size:18px}.tag span{font-size:11px;white-space:nowrap}.timer{margin:8px 0}.pt{padding:11px 12px 10px}.f{padding:7px 10px}.find{gap:6px;padding-top:9px}.pic{margin-top:8px;min-height:64px}.pt .who{padding-bottom:8px}.pt .no{width:36px;height:36px}}
+@media(max-height:720px){.tags{grid-template-columns:repeat(4,1fr);gap:7px}.tag{height:58px;padding:0 3px;flex-direction:column;flex-wrap:nowrap;align-items:center;justify-content:center;gap:1px;text-align:center}.tag::before{display:none}.tag b{font-size:18px}.tag span{font-size:11px;white-space:nowrap}.timer{margin:8px 0}.pt{padding:11px 12px 10px}.f{padding:7px 10px}.find{gap:6px;padding-top:9px}.fb .ans{padding:9px 10px}.fb .ans b{font-size:27px}.pic{margin-top:8px;min-height:64px}.pt .who{padding-bottom:8px}.pt .no{width:36px;height:36px}}
 
 /* SHEET */
 .dim{position:fixed;inset:0;background:rgba(5,10,28,.6);opacity:0;visibility:hidden;transition:.25s;z-index:5}
@@ -168,6 +168,7 @@ h1 em{font-style:normal;color:#FFC93C}
     </div>
     <div class="card fb" id="fb">
       <div class="res"><span id="fbRes"></span><em id="fbPt"></em></div>
+      <div class="ans" id="fbAns"></div>
       <div class="why" id="fbWhy"></div>
       <div class="tip" id="fbTip"></div>
       <button class="btn" id="next"></button>
@@ -302,7 +303,8 @@ function answer(c){
   $('#pt').style.borderColor=col;const s=$('#stamp');s.textContent=C[p.c].join(' ');s.style.background=col;s.style.color=p.c==='Y'?'#2A2100':'#fff';s.classList.add('on');
   $('#fbRes').textContent=ok?'✅ 정답!':c?'❌ 아쉬워요':'⏰ 시간 초과';
   $('#fbPt').textContent=ok?`+${pt}점`+(G.combo>=2?` · ${G.combo}연속`:''):'';
-  $('#fbWhy').innerHTML=(ok?'':(c?`내 선택 ${pill(c)} → `:'')+'정답 ')+`${pill(p.c)} ${p.why}`;
+  const an=$('#fbAns');an.className='ans t'+p.c;an.innerHTML=`<small>정답 카드</small><b>${C[p.c][0]}</b><span>${C[p.c][1]}</span>`;
+  $('#fbWhy').innerHTML=(!ok&&c?`내 선택은 ${pill(c)}이었어요.<br>`:'')+p.why;
   $('#fbTip').textContent=p.tip||'';
   $('#next').textContent=G.i+1<G.order.length?'다음 환자 ›':'결과 보기 ›';
   $('#pb').classList.add('done');$('#fb').classList.add('on');
