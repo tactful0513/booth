@@ -65,7 +65,8 @@ h1 em{font-style:normal;color:#FFC93C}
 .pt .who span{font-size:14px;color:var(--sub);font-weight:600;margin-left:5px}
 .pt .combo{margin-left:auto;font-size:12px;font-weight:900;color:#E67E22;opacity:0;transition:opacity .2s}
 .pt .combo.on{opacity:1}
-.find{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding-top:12px}
+.pic{flex:0 100 auto;min-height:76px;width:100%;aspect-ratio:16/9;object-fit:contain;margin-top:11px;border-radius:14px;background:#F4F7FD}
+.find{flex:0 1 auto;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding-top:12px}
 .f{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:14px;background:#F4F7FD;font-size:clamp(15px,4.2vw,17px);font-weight:600;line-height:1.4;animation:fin .35s both}
 @keyframes fin{from{opacity:0;transform:translateY(8px)}}
 .f u{flex:none;text-decoration:none;font-size:11px;font-weight:800;color:var(--blue);background:#E3EBFF;border-radius:8px;padding:4px 7px;margin-top:1px;min-width:42px;text-align:center}
@@ -89,7 +90,7 @@ h1 em{font-style:normal;color:#FFC93C}
 .pill{display:inline-block;padding:2px 9px;border-radius:8px;color:#fff;font-weight:900;font-size:.92em}
 .pill.tY{color:#2A2100}
 .play-bottom.done .ask,.play-bottom.done .tags{display:none}
-@media(max-height:640px){.tag{height:54px}.timer{margin:8px 0}.pt{padding:11px 12px 10px}.f{padding:7px 10px}.find{gap:6px;padding-top:9px}.pt .who{padding-bottom:8px}.pt .no{width:36px;height:36px}}
+@media(max-height:720px){.tags{grid-template-columns:repeat(4,1fr);gap:7px}.tag{height:58px;padding:0 3px;flex-direction:column;flex-wrap:nowrap;align-items:center;justify-content:center;gap:1px;text-align:center}.tag::before{display:none}.tag b{font-size:18px}.tag span{font-size:11px;white-space:nowrap}.timer{margin:8px 0}.pt{padding:11px 12px 10px}.f{padding:7px 10px}.find{gap:6px;padding-top:9px}.pic{margin-top:8px;min-height:64px}.pt .who{padding-bottom:8px}.pt .no{width:36px;height:36px}}
 
 /* SHEET */
 .dim{position:fixed;inset:0;background:rgba(5,10,28,.6);opacity:0;visibility:hidden;transition:.25s;z-index:5}
@@ -154,6 +155,7 @@ h1 em{font-style:normal;color:#FFC93C}
   <div class="card pt" id="pt">
     <div class="stamp" id="stamp"></div>
     <div class="who"><div class="no" id="pno"></div><div><b id="pname"></b><span id="page"></span></div><div class="combo" id="combo"></div></div>
+    <img class="pic" id="pimg" alt="">
     <div class="find" id="find"></div>
   </div>
   <div class="play-bottom" id="pb">
@@ -258,6 +260,7 @@ function scoreOf(left,sec,combo){return 100+Math.round(left/sec*50)+Math.min(com
 function gradeOf(ok,n){const r=ok/n;return r===1?['S','트리아지 마스터']:r>=.75?['A','믿음직한 응급요원']:r>=.5?['B','수습 응급요원']:['C','다시 훈련이 필요해요']}
 
 let G=null,raf=0;
+STAGES.forEach((st,si)=>st.pts.forEach((_,i)=>{new Image().src=`pt/${si}_${i}.jpg`}));   // 환자 그림 미리 받기(타이머가 그림을 기다리지 않게)
 function start(si){
   const st=STAGES[si],order=st.pts.map((_,i)=>i);
   if(st.shuffle)for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]]}
@@ -268,10 +271,13 @@ function patient(){
   const p=G.st.pts[G.order[G.i]];G.p=p;G.busy=false;
   $('#cnt').textContent=`환자 ${G.i+1} / ${G.order.length}`;
   $('#pno').textContent=G.i+1;$('#pname').textContent=p.n;$('#page').textContent=p.a;
+  const im=$('#pimg');im.src=`pt/${G.si}_${G.order[G.i]}.jpg`;im.alt=p.f[0][1];
   $('#find').innerHTML=p.f.map(([k,t],i)=>`<div class="f" style="animation-delay:${i*.25}s"><u>${LBL[k]}</u><span>${t}</span></div>`).join('');
   $('#find').scrollTop=0;
   const pt=$('#pt');pt.style.borderColor='#fff';pt.classList.remove('in');void pt.offsetWidth;pt.classList.add('in');
   $('#stamp').classList.remove('on');$('#fb').classList.remove('on');$('#pb').classList.remove('done');
+  // 해설 창을 닫은 뒤(카드 크기가 정해진 뒤)에 재야 해요
+  im.hidden=false;const fd=$('#find'),lf=fd.lastElementChild;if(lf.offsetTop+lf.offsetHeight>fd.offsetTop+fd.offsetHeight+1)im.hidden=true;   // 아주 작은 화면: 글이 다 안 들어가면 그림을 숨겨요(글이 우선)
   $('#combo').classList.toggle('on',G.combo>=2);$('#combo').textContent=`🔥 ${G.combo}연속`;
   G.warn=false;bgmSet(VOL,1);G.t0=performance.now();tick();
 }
