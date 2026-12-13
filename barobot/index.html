@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>바로봇 얼굴</title>
-<meta name="claude:search" content="스마트폰을 얼굴로 쓰는 탁상용 AI 로봇 화면. 검은 화면에 큰 눈 두 개가 깜빡이고, 화면을 눌러 말을 걸면 생각 중 표시와 효과음을 내고, 짧게 대답한 뒤 소리로 읽어 준다. 날씨나 시간 같은 정보는 눈 대신 카드로 보여 준다. 로봇 비서, 데스크봇, AI 컴패니언 얼굴 앱.">
+<meta name="claude:search" content="스마트폰을 얼굴로 쓰는 탁상용 AI 로봇 화면. 검은 화면에 큰 눈 두 개가 깜빡이고, "바로야" 하고 부르면 생각 중 표시와 효과음을 내고 짧게 대답한 뒤 소리로 읽어 준다. 폰 캘린더 일정을 날짜별 카드로 정리해 보여 준다. 날씨나 시간 같은 정보는 눈 대신 카드로 보여 준다. 로봇 비서, 데스크봇, AI 컴패니언 얼굴 앱.">
 <style>
 :root{color-scheme:dark;--bg:#000;--eye:#f1eaff;--ink:#f4f4f6;--dim:#8b8b99;--accent:#ff6b35;--panel:#15151b}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
@@ -37,6 +37,16 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1
 #cbig{font-size:22vmin;font-weight:800;line-height:1;color:var(--eye);white-space:nowrap}
 #ctitle{font-size:clamp(18px,6vmin,40px);font-weight:700;line-height:1.2}
 #clines{margin:2vmin 0 0;padding:0;list-style:none;color:var(--dim);font-size:clamp(14px,4vmin,26px);line-height:1.4}
+#card.list{padding-bottom:calc(14vmin + env(safe-area-inset-bottom))}
+#card.list .cbox{flex-direction:column;align-items:stretch;width:min(94vw,980px);max-height:76vh;overflow:auto;padding:4vmin 6vmin}
+#card.list #cbig,#card:not(.list) #clist{display:none}
+#clist{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:2.4vmin 5vmin;margin-top:2.4vmin}
+.day b{display:block;color:var(--eye);font-size:clamp(14px,3.6vmin,20px);margin-bottom:.3em}
+.day p{margin:0 0 .25em;font-size:clamp(13px,3.2vmin,18px);line-height:1.35}
+.day span{color:var(--dim);margin-right:.5em;font-variant-numeric:tabular-nums}
+#ear{position:fixed;top:calc(18px + env(safe-area-inset-top));left:50%;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:#2ecc71;display:none;animation:ear 2s ease-in-out infinite}
+.auto #ear{display:block}
+@keyframes ear{50%{opacity:.3}}
 #bar{position:fixed;left:0;right:0;bottom:0;display:none;gap:8px;padding:10px calc(12px + env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left));background:#0d0d12;border-top:1px solid #222}
 #bar.on{display:flex}
 #bar.on~#say{bottom:calc(84px + env(safe-area-inset-bottom))}
@@ -54,10 +64,11 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--eye);outline-of
 </style>
 </head>
 <body>
-<div id="card"><div class="cbox"><div id="cbig"></div><div><div id="ctitle"></div><ul id="clines"></ul></div></div></div>
+<div id="card"><div class="cbox"><div id="cbig"></div><div><div id="ctitle"></div><ul id="clines"></ul><div id="clist"></div></div></div></div>
+<div id="ear" title="자동 듣기 중"></div>
 <div id="face"><div id="eyes"><div class="eye"></div><div class="eye"></div></div><div id="dots"><i></i><i></i><i></i><span>&nbsp;생각 중</span></div></div>
 <form id="bar"><input id="q" placeholder="키보드의 마이크를 눌러 말해도 돼요" autocomplete="off" enterkeyhint="send"><button>보내기</button></form>
-<div id="say" class="hint">화면을 톡 눌러서 말을 걸어 주세요</div>
+<div id="say" class="hint">화면을 한 번 눌러 시작하면, 그다음부턴 “바로야” 하고 불러 주세요</div>
 <button id="kb" class="ghost" aria-label="글자로 말하기">⌨</button>
 <button id="gear" class="ghost" aria-label="설정">⚙</button>
 <div id="set"><div>
@@ -65,6 +76,9 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--eye);outline-of
   <p id="mode"></p>
   <input id="key" type="password" placeholder="Gemini API 키 (AIza...)" autocomplete="off">
   <p>키는 이 폰의 브라우저에만 저장되고, Gemini에 질문을 보낼 때만 쓰여요.</p>
+  <input id="cal" type="url" placeholder="일정 연결 주소 (https://script.google.com/...)" autocomplete="off">
+  <p>폰 캘린더 일정을 읽어 오는 연결 주소예요. 이 폰에만 저장돼요.</p>
+  <button id="autoBtn" type="button"></button>
   <button id="save" type="button">저장하고 닫기</button>
 </div></div>
 <script>
@@ -76,6 +90,9 @@ const $ = s => document.querySelector(s);
 const face = $('#face'), eyes = $('#eyes'), say = $('#say'), card = $('#card'), bar = $('#bar'), q = $('#q');
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 let sample = null, tts = null, hist = [], busy = false, micOk = !!SR, primed = false, cardTimer = 0;
+let auto = false, rec = null, armed = 0, started = false;
+const WAKE = /(바로|빠로|발로)\s?(야|봇)/;
+const p2 = n => String(n).padStart(2, '0'), WD = '일월화수목금토';
 
 const store = { get(k) { try { return localStorage.getItem(k) } catch (e) { return null } }, set(k, v) { try { localStorage.setItem(k, v) } catch (e) {} } };
 if (window.claude) {
@@ -122,11 +139,18 @@ setInterval(() => { if (!busy && !face.className) eyes.style.transform = `transl
 
 function showCard(c) {
   if (!c) return;
+  card.classList.toggle('list', !!c.days);
+  $('#clist').replaceChildren(...(c.days || []).map(([day, items]) => {
+    const box = document.createElement('div'); box.className = 'day';
+    const b = document.createElement('b'); b.textContent = day; box.append(b);
+    for (const [time, what] of items) { const p = document.createElement('p'), sp = document.createElement('span'); sp.textContent = time; p.append(sp, what); box.append(p) }
+    return box;
+  }));
   $('#cbig').textContent = c.big || '';
   $('#ctitle').textContent = c.title || '';
   $('#clines').replaceChildren(...(c.lines || []).slice(0, 4).map(t => { const li = document.createElement('li'); li.textContent = t; return li }));
   card.classList.add('on'); clearTimeout(cardTimer);
-  cardTimer = setTimeout(() => card.classList.remove('on'), 10000);
+  cardTimer = setTimeout(() => card.classList.remove('on'), c.days ? 30000 : 10000);
 }
 
 async function speak(t) {
@@ -146,6 +170,41 @@ async function weather() {
     return { t: Math.round(j.current.temperature_2m), feel: Math.round(j.current.apparent_temperature), sky: SKY(j.current.weather_code),
       hi: Math.round(j.daily.temperature_2m_max[0]), lo: Math.round(j.daily.temperature_2m_min[0]), pop: j.daily.precipitation_probability_max[0] };
   } catch (e) { return null }
+}
+
+// 일정: 설정의 연결 주소(Apps Script)에 기간을 물어 받아 온다
+function range(text) {
+  const now = new Date(), d0 = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const add = n => new Date(d0.getFullYear(), d0.getMonth(), d0.getDate() + n), mon = add(8 - (d0.getDay() || 7));
+  const month = (y, mo) => { const s = new Date(y, mo, 1); return [s < d0 ? d0 : s, new Date(y, mo + 1, 1), `${mo + 1}월`] };
+  if (/오늘/.test(text)) return [d0, add(1), '오늘'];
+  if (/내일/.test(text)) return [add(1), add(2), '내일'];
+  if (/모레/.test(text)) return [add(2), add(3), '모레'];
+  if (/이번\s?주/.test(text)) return [d0, mon, '이번 주'];
+  if (/다음\s?주/.test(text)) return [mon, new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + 7), '다음 주'];
+  if (/다음\s?달/.test(text)) return month(now.getFullYear(), now.getMonth() + 1);
+  if (/이번\s?달/.test(text)) return month(now.getFullYear(), now.getMonth());
+  const m = text.match(/(\d{1,2})\s?월/);
+  if (m && +m[1] >= 1 && +m[1] <= 12) { const mo = +m[1] - 1; return month(now.getFullYear() + (mo < now.getMonth() ? 1 : 0), mo) }
+  return [d0, add(14), '앞으로 2주'];
+}
+async function schedule(text) {
+  const url = store.get('baro_cal');
+  if (!url) return { none: '일정 연결이 아직 안 됨: 톱니바퀴 설정에서 일정 연결 주소를 넣어 달라고 말할 것' };
+  const [s, e, label] = range(text), iso = d => `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}T00:00:00+09:00`;
+  try {
+    const j = await (await fetch(`${url}${url.includes('?') ? '&' : '?'}from=${encodeURIComponent(iso(s))}&to=${encodeURIComponent(iso(e))}`)).json();
+    if (!j.events) throw 0;
+    const now = Date.now(), at = t => { const [d, h] = t.split('T'), [y, mo, da] = d.split('-'), [hh, mi] = h.split(':'); return new Date(+y, mo - 1, +da, +hh, +mi) };
+    const evs = j.events.map(x => ({ ...x, s: at(x.start), e: at(x.end) })).filter(x => +x.e > now || (x.allDay && x.s >= new Date(new Date().setHours(0, 0, 0, 0))));
+    const days = [];
+    for (const x of evs) {
+      const key = `${x.s.getMonth() + 1}/${x.s.getDate()} (${WD[x.s.getDay()]})`;
+      if (!days.length || days[days.length - 1][0] !== key) days.push([key, []]);
+      days[days.length - 1][1].push([x.allDay ? '종일' : `${p2(x.s.getHours())}:${p2(x.s.getMinutes())}`, x.title + (x.where ? ` · ${x.where}` : '')]);
+    }
+    return { label, evs, days };
+  } catch (err) { return { none: '일정을 가져오지 못함: 연결이 안 된다고 말할 것' } }
 }
 
 async function claudeText(prompt) {
@@ -181,8 +240,12 @@ async function pickModel(key) {
 
 async function ask(text) {
   text = text.trim(); if (!text) return idle();
-  busy = true; setMood('think'); show('“' + text + '”', true); card.classList.remove('on');
-  let w = null, extra = '';
+  busy = true; stopRec(); setMood('think'); show('“' + text + '”', true); card.classList.remove('on');
+  let w = null, cal = null, extra = '';
+  if (/일정|스케줄|약속|캘린더|계획|뭐\s?(있|해|하)/.test(text)) {
+    cal = await schedule(text);
+    extra = cal.none ? `\n[${cal.none}]` : `\n[일정 데이터(${cal.label}, ${cal.evs.length}건): ` + (cal.days.map(([d, it]) => d + ' ' + it.map(([t, w]) => t + ' ' + w).join(', ')).join(' / ').slice(0, 3000) || '없음') + ']\n일정을 물으면: 몇 건인지와 가장 가까운 일정 한두 개만 말해. 전체 목록은 화면 카드로 보여 주니 다 읽지 마. card는 null로.';
+  }
   if (/날씨|기온|비\s?(가|와|올)|우산|눈\s?(이|와|올)|추워|더워|춥|덥/.test(text)) {
     w = await weather();
     extra = w ? `\n[${CITY.name} 실시간 날씨: 지금 ${w.t}도(체감 ${w.feel}도), ${w.sky}, 오늘 최고 ${w.hi}도 최저 ${w.lo}도, 비 올 확률 ${w.pop}%]` : '\n[날씨 정보를 가져오지 못했음: 모른다고 말할 것]';
@@ -206,6 +269,7 @@ ${hist.length ? '\n최근 대화:\n' + hist.slice(-8).join('\n') : ''}
   const reply = String(out.say || '').slice(0, 300) || '음, 뭐라고 할지 모르겠어.';
   hist.push('주인: ' + text, NAME + ': ' + reply);
   if (w) showCard({ big: w.t + '°', title: `${CITY.name} · ${w.sky}`, lines: [`최고 ${w.hi}° / 최저 ${w.lo}°`, `체감 ${w.feel}° · 비 올 확률 ${w.pop}%`] });
+  else if (cal && cal.days) showCard({ title: `${cal.label} 일정 · ${cal.evs.length}건`, days: cal.days.length ? cal.days : [['남은 일정 없음', []]] });
   else showCard(out.card);
   const m = ['happy', 'sad', 'surprised'].includes(out.mood) ? out.mood : '';
   (out.error ? SFX.oops : card.classList.contains('on') ? SFX.card : SFX[m] || SFX.reply)();
@@ -213,7 +277,7 @@ ${hist.length ? '\n최근 대화:\n' + hist.slice(-8).join('\n') : ''}
   await new Promise(r => setTimeout(r, 250));
   await speak(reply);
   setMood(m); setTimeout(() => { if (!busy) setMood('') }, 2500);
-  busy = false;
+  busy = false; startRec();
 }
 
 function prime() {
@@ -224,6 +288,29 @@ function prime() {
 }
 function openBar() { bar.classList.add('on'); q.focus() }
 
+// 자동 듣기: 계속 듣다가 "바로야"가 들리면 그 뒤 말(또는 다음 한마디)을 질문으로 처리
+function startRec() {
+  document.body.classList.toggle('auto', auto);
+  if (!auto || busy || rec || document.hidden) return;
+  let fin = '';
+  const r = rec = new SR(); r.lang = 'ko-KR'; r.interimResults = true;
+  r.onresult = e => { const t = [...e.results].map(x => x[0].transcript).join(''); if (Date.now() < armed || WAKE.test(t)) show(t, true); if (e.results[e.results.length - 1].isFinal) fin = t };
+  r.onerror = e => { if (/not-allowed|service-not-allowed/.test(e.error)) { auto = false; micOk = false; document.body.classList.remove('auto'); show('마이크를 못 써서 자동 듣기를 껐어. 키보드로 말해 줘.', true); openBar() } };
+  r.onend = () => { rec = null; if (fin) heard(fin); if (auto && !busy) setTimeout(startRec, 250) };
+  try { r.start() } catch (e) { rec = null; setTimeout(startRec, 1500) }
+}
+function stopRec() { if (rec) { const r = rec; rec = null; r.onend = null; try { r.abort() } catch (e) {} } }
+function heard(t) {
+  const m = t.match(WAKE);
+  if (m) {
+    const rest = t.slice(m.index + m[0].length).replace(/^[\s,.!?~]+/, '');
+    if (rest.length > 1) return ask(rest);
+    armed = Date.now() + 8000; setMood('listen'); SFX.listen(); show('응, 말해 줘!', true);
+    return setTimeout(() => { if (!busy && Date.now() >= armed && face.className === 'listen') { setMood(''); show('“바로야” 하고 불러 줘', true) } }, 8100);
+  }
+  if (Date.now() < armed) { armed = 0; ask(t) }
+}
+
 function listen() {
   let fin = '', heard = false;
   const r = new SR(); r.lang = 'ko-KR'; r.interimResults = true;
@@ -233,18 +320,35 @@ function listen() {
   try { r.start(); busy = true; setMood('listen'); SFX.listen(); show('듣고 있어…', true) } catch (e) { micOk = false; openBar() }
 }
 
-face.addEventListener('click', () => { prime(); if (card.classList.contains('on')) return card.classList.remove('on'); if (busy) return; micOk ? listen() : openBar() });
+face.addEventListener('click', () => {
+  prime();
+  if (!started) { started = true; auto = micOk && store.get('baro_auto') !== 'off'; if (auto) { startRec(); show('이제 “바로야” 하고 불러 줘.', true); return } }
+  if (card.classList.contains('on')) return card.classList.remove('on');
+  if (busy) return;
+  if (auto) { armed = Date.now() + 8000; setMood('listen'); SFX.listen(); show('듣고 있어…', true); return startRec() }
+  micOk ? listen() : openBar();
+});
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) return stopRec();
+  if (primed) { try { navigator.wakeLock && navigator.wakeLock.request('screen').catch(() => {}) } catch (e) {} startRec() }
+});
 card.addEventListener('click', () => card.classList.remove('on'));
 $('#kb').addEventListener('click', () => { prime(); bar.classList.contains('on') ? bar.classList.remove('on') : openBar() });
 bar.addEventListener('submit', e => { e.preventDefault(); prime(); const t = q.value; q.value = ''; q.blur(); if (!busy) ask(t) });
 
+const autoLabel = () => { $('#autoBtn').textContent = '자동 듣기: ' + (store.get('baro_auto') === 'off' ? '꺼짐' : '켜짐') };
+$('#autoBtn').addEventListener('click', () => {
+  const off = store.get('baro_auto') !== 'off'; store.set('baro_auto', off ? 'off' : 'on'); autoLabel();
+  auto = !off && micOk && started; if (auto) startRec(); else { stopRec(); document.body.classList.remove('auto') }
+});
 function mode() {
   const gm = store.get('baro_gmodel');
   $('#mode').textContent = sample ? 'Claude 계정에 연결돼 있어서 키 없이 쓸 수 있어요.' : 'Gemini Flash로 대답해요.' + (gm ? ` (지금 모델: ${gm})` : '');
   $('#key').style.display = sample ? 'none' : '';
 }
-$('#gear').addEventListener('click', () => { mode(); $('#key').value = store.get('baro_gkey') || ''; $('#set').classList.add('on') });
+$('#gear').addEventListener('click', () => { mode(); autoLabel(); $('#key').value = store.get('baro_gkey') || ''; $('#cal').value = store.get('baro_cal') || ''; $('#set').classList.add('on') });
 $('#save').addEventListener('click', async () => {
+  const c = $('#cal').value.trim(); if (/^https:\/\//.test(c) || !c) store.set('baro_cal', c);
   const k = $('#key').value.trim();
   if (k && k !== store.get('baro_gkey')) { store.set('baro_gkey', k); $('#mode').textContent = '맞는 모델을 찾는 중…'; await pickModel(k) }
   $('#set').classList.remove('on');
