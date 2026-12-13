@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>바로봇 얼굴</title>
-<meta name="claude:search" content="스마트폰을 얼굴로 쓰는 탁상용 AI 로봇 화면. 검은 화면에 큰 눈 두 개가 깜빡이고, 화면을 눌러 말을 걸면 로봇이 짧게 대답하고 소리로 읽어 준다. 날씨나 시간 같은 정보는 눈 대신 카드로 보여 준다. 로봇 비서, 데스크봇, AI 컴패니언 얼굴 앱.">
+<meta name="claude:search" content="스마트폰을 얼굴로 쓰는 탁상용 AI 로봇 화면. 검은 화면에 큰 눈 두 개가 깜빡이고, 화면을 눌러 말을 걸면 생각 중 표시와 효과음을 내고, 짧게 대답한 뒤 소리로 읽어 준다. 날씨나 시간 같은 정보는 눈 대신 카드로 보여 준다. 로봇 비서, 데스크봇, AI 컴패니언 얼굴 앱.">
 <style>
 :root{color-scheme:dark;--bg:#000;--eye:#f1eaff;--ink:#f4f4f6;--dim:#8b8b99;--accent:#ff6b35;--panel:#15151b}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
@@ -23,6 +23,11 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1
 .talk #eyes{animation:bob .45s ease-in-out infinite alternate}
 @keyframes look{from{transform:translateX(-6vmin)}to{transform:translateX(6vmin)}}
 @keyframes bob{to{transform:translateY(-2.5vmin)}}
+#dots{position:absolute;left:0;right:0;top:calc(50% + 17vmin);display:none;justify-content:center;align-items:center;gap:1.6vmin;color:var(--dim);font-size:clamp(13px,3.4vmin,20px)}
+.think #dots{display:flex}
+#dots i{width:1.8vmin;height:1.8vmin;border-radius:50%;background:var(--eye);animation:dot 1s ease-in-out infinite}
+#dots i:nth-child(2){animation-delay:.15s}#dots i:nth-child(3){animation-delay:.3s}
+@keyframes dot{0%,100%{opacity:.25;transform:translateY(0)}50%{opacity:1;transform:translateY(-1.2vmin)}}
 #say{position:fixed;left:7vw;right:7vw;bottom:calc(7vmin + env(safe-area-inset-bottom));text-align:center;font-size:clamp(15px,3.8vmin,24px);color:var(--ink);text-shadow:0 1px 6px #000;pointer-events:none}
 #say.hint{color:var(--dim)}
 #card{position:fixed;inset:0;z-index:1;display:none;align-items:center;justify-content:center;padding:6vmin}
@@ -50,7 +55,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--eye);outline-of
 </head>
 <body>
 <div id="card"><div class="cbox"><div id="cbig"></div><div><div id="ctitle"></div><ul id="clines"></ul></div></div></div>
-<div id="face"><div id="eyes"><div class="eye"></div><div class="eye"></div></div></div>
+<div id="face"><div id="eyes"><div class="eye"></div><div class="eye"></div></div><div id="dots"><i></i><i></i><i></i><span>&nbsp;생각 중</span></div></div>
 <form id="bar"><input id="q" placeholder="키보드의 마이크를 눌러 말해도 돼요" autocomplete="off" enterkeyhint="send"><button>보내기</button></form>
 <div id="say" class="hint">화면을 톡 눌러서 말을 걸어 주세요</div>
 <button id="kb" class="ghost" aria-label="글자로 말하기">⌨</button>
@@ -79,7 +84,33 @@ if (window.claude) {
   claude.use('ui');
 }
 
-const setMood = m => { face.className = m || '' };
+// 효과음: 파일 없이 Web Audio로 합성 (아이폰은 첫 터치 뒤부터 소리 남, 무음 모드면 안 남)
+let ac = null, thinkLoop = 0;
+function tone(notes, type = 'sine', vol = .16) {
+  if (!ac) return;
+  let t = ac.currentTime;
+  for (const [f, d] of notes) {
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, t);
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .012); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+    o.connect(g).connect(ac.destination); o.start(t); o.stop(t + d + .03); t += d * .85;
+  }
+}
+const SFX = {
+  listen: () => tone([[660, .08], [990, .13]]),
+  think: () => tone([[480 + Math.random() * 260, .07]], 'triangle', .07),
+  reply: () => tone([[784, .07], [1047, .11]], 'square', .05),
+  card: () => tone([[1047, .06], [1319, .06], [1568, .1]], 'sine', .12),
+  happy: () => tone([[1047, .06], [1319, .06], [1568, .06], [2093, .12]], 'triangle', .1),
+  sad: () => tone([[523, .14], [392, .22]], 'sawtooth', .05),
+  surprised: () => tone([[600, .05], [1400, .14]], 'sine', .14),
+  oops: () => tone([[440, .1], [330, .18]], 'sawtooth', .05),
+};
+const setMood = m => {
+  face.className = m || '';
+  clearInterval(thinkLoop);
+  if (/think/.test(m)) { SFX.think(); thinkLoop = setInterval(SFX.think, 650) }
+};
 const show = (t, hint) => { say.textContent = t; say.className = hint ? 'hint' : '' };
 const idle = () => { busy = false; setMood(''); };
 
@@ -170,14 +201,16 @@ ${hist.length ? '\n최근 대화:\n' + hist.slice(-8).join('\n') : ''}
     try { out = JSON.parse((raw.match(/\{[\s\S]*\}/) || [raw])[0]) } catch (e) { out = { say: raw.trim() } }
   } catch (e) {
     const m = String(e && (e.code || e.message));
-    out = { say: m === 'nokey' ? '오른쪽 위 톱니바퀴에서 Gemini 키를 먼저 넣어 줘.' : m === 'not_granted' ? 'Claude 사용을 허락해 줘야 대답할 수 있어.' : '앗, 지금은 연결이 안 돼. 잠깐 뒤에 다시 말해 줘.', mood: 'sad' };
+    out = { say: m === 'nokey' ? '오른쪽 위 톱니바퀴에서 Gemini 키를 먼저 넣어 줘.' : m === 'not_granted' ? 'Claude 사용을 허락해 줘야 대답할 수 있어.' : '앗, 지금은 연결이 안 돼. 잠깐 뒤에 다시 말해 줘.', mood: 'sad', error: true };
   }
   const reply = String(out.say || '').slice(0, 300) || '음, 뭐라고 할지 모르겠어.';
   hist.push('주인: ' + text, NAME + ': ' + reply);
   if (w) showCard({ big: w.t + '°', title: `${CITY.name} · ${w.sky}`, lines: [`최고 ${w.hi}° / 최저 ${w.lo}°`, `체감 ${w.feel}° · 비 올 확률 ${w.pop}%`] });
   else showCard(out.card);
   const m = ['happy', 'sad', 'surprised'].includes(out.mood) ? out.mood : '';
+  (out.error ? SFX.oops : card.classList.contains('on') ? SFX.card : SFX[m] || SFX.reply)();
   setMood('talk ' + m); show(reply);
+  await new Promise(r => setTimeout(r, 250));
   await speak(reply);
   setMood(m); setTimeout(() => { if (!busy) setMood('') }, 2500);
   busy = false;
@@ -186,6 +219,7 @@ ${hist.length ? '\n최근 대화:\n' + hist.slice(-8).join('\n') : ''}
 function prime() {
   if (primed) return; primed = true;
   try { speechSynthesis.speak(new SpeechSynthesisUtterance('')) } catch (e) {}
+  try { ac = new (window.AudioContext || window.webkitAudioContext)(); ac.resume() } catch (e) {}
   try { navigator.wakeLock && navigator.wakeLock.request('screen').catch(() => {}) } catch (e) {}
 }
 function openBar() { bar.classList.add('on'); q.focus() }
@@ -195,8 +229,8 @@ function listen() {
   const r = new SR(); r.lang = 'ko-KR'; r.interimResults = true;
   r.onresult = e => { heard = true; const t = [...e.results].map(x => x[0].transcript).join(''); show(t, true); if (e.results[e.results.length - 1].isFinal) fin = t };
   r.onerror = e => { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { micOk = false; show('마이크를 못 써서 글자로 받을게. 키보드 마이크를 눌러도 돼.', true); idle(); openBar() } };
-  r.onend = () => { if (!micOk) return; if (fin) ask(fin); else { idle(); if (!heard) show('잘 못 들었어. 다시 눌러서 말해 줘.', true) } };
-  try { r.start(); busy = true; setMood('listen'); show('듣고 있어…', true) } catch (e) { micOk = false; openBar() }
+  r.onend = () => { if (!micOk) return; if (fin) ask(fin); else { idle(); if (!heard) { SFX.oops(); show('잘 못 들었어. 다시 눌러서 말해 줘.', true) } } };
+  try { r.start(); busy = true; setMood('listen'); SFX.listen(); show('듣고 있어…', true) } catch (e) { micOk = false; openBar() }
 }
 
 face.addEventListener('click', () => { prime(); if (card.classList.contains('on')) return card.classList.remove('on'); if (busy) return; micOk ? listen() : openBar() });
