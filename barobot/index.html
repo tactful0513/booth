@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>바로봇 얼굴</title>
+<meta name="claude:search" content="스마트폰을 얼굴로 쓰는 탁상용 AI 로봇 화면. 검은 화면에 큰 눈 두 개가 깜빡이고, 화면을 눌러 말을 걸면 로봇이 짧게 대답하고 소리로 읽어 준다. 날씨나 시간 같은 정보는 눈 대신 카드로 보여 준다. 로봇 비서, 데스크봇, AI 컴패니언 얼굴 앱.">
+<style>
+:root{color-scheme:dark;--bg:#000;--eye:#f1eaff;--ink:#f4f4f6;--dim:#8b8b99;--accent:#ff6b35;--panel:#15151b}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.5 "Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none}
+#face{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#eyes{display:flex;gap:13vmin;transition:transform .4s ease,opacity .3s}
+.eye{width:21vmin;height:27vmin;background:var(--eye);border-radius:5vmin;box-shadow:0 0 7vmin rgba(215,195,255,.35);transition:height .12s,width .25s,border-radius .25s,transform .3s}
+#eyes.blink .eye{height:2vmin}
+.listen .eye{width:23vmin;height:31vmin}
+.happy .eye{height:13vmin;border-radius:13vmin 13vmin 3vmin 3vmin}
+.sad .eye{height:15vmin;border-radius:3vmin 3vmin 9vmin 9vmin}
+.sad .eye:first-child{transform:rotate(-12deg)}.sad .eye:last-child{transform:rotate(12deg)}
+.surprised .eye{width:24vmin;height:24vmin;border-radius:50%}
+.think #eyes{animation:look 1.1s ease-in-out infinite alternate}
+.talk #eyes{animation:bob .45s ease-in-out infinite alternate}
+@keyframes look{from{transform:translateX(-6vmin)}to{transform:translateX(6vmin)}}
+@keyframes bob{to{transform:translateY(-2.5vmin)}}
+#say{position:fixed;left:7vw;right:7vw;bottom:calc(7vmin + env(safe-area-inset-bottom));text-align:center;font-size:clamp(15px,3.8vmin,24px);color:var(--ink);text-shadow:0 1px 6px #000;pointer-events:none}
+#say.hint{color:var(--dim)}
+#card{position:fixed;inset:0;z-index:1;display:none;align-items:center;justify-content:center;padding:6vmin}
+#card.on{display:flex}
+#card.on~#face #eyes{opacity:0}
+.cbox{display:flex;align-items:center;gap:5vmin;background:var(--panel);border-radius:6vmin;padding:6vmin 8vmin;max-width:92vw}
+#cbig{font-size:22vmin;font-weight:800;line-height:1;color:var(--eye);white-space:nowrap}
+#ctitle{font-size:clamp(18px,6vmin,40px);font-weight:700;line-height:1.2}
+#clines{margin:2vmin 0 0;padding:0;list-style:none;color:var(--dim);font-size:clamp(14px,4vmin,26px);line-height:1.4}
+#bar{position:fixed;left:0;right:0;bottom:0;display:none;gap:8px;padding:10px calc(12px + env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left));background:#0d0d12;border-top:1px solid #222}
+#bar.on{display:flex}
+#bar.on~#say{bottom:calc(84px + env(safe-area-inset-bottom))}
+input{flex:1;font-size:16px;padding:11px 14px;border-radius:12px;border:1px solid #333;background:#000;color:#fff;-webkit-user-select:text;user-select:text}
+button{font:inherit;font-size:16px;min-height:44px;padding:0 16px;border-radius:12px;border:0;background:var(--accent);color:#fff;font-weight:700}
+button:focus-visible,input:focus-visible{outline:2px solid var(--eye);outline-offset:2px}
+.ghost{position:fixed;top:calc(6px + env(safe-area-inset-top));min-width:44px;background:transparent;color:#444;font-size:22px;padding:0 10px}
+#kb{left:calc(6px + env(safe-area-inset-left))}#gear{right:calc(6px + env(safe-area-inset-right))}
+#set{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.8);padding:16px}
+#set.on{display:flex}
+#set>div{background:var(--panel);border-radius:16px;padding:20px;width:min(440px,100%);display:grid;gap:12px}
+#set p{margin:0;color:var(--dim);font-size:14px}
+#set h2{margin:0;font-size:18px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="card"><div class="cbox"><div id="cbig"></div><div><div id="ctitle"></div><ul id="clines"></ul></div></div></div>
+<div id="face"><div id="eyes"><div class="eye"></div><div class="eye"></div></div></div>
+<form id="bar"><input id="q" placeholder="키보드의 마이크를 눌러 말해도 돼요" autocomplete="off" enterkeyhint="send"><button>보내기</button></form>
+<div id="say" class="hint">화면을 톡 눌러서 말을 걸어 주세요</div>
+<button id="kb" class="ghost" aria-label="글자로 말하기">⌨</button>
+<button id="gear" class="ghost" aria-label="설정">⚙</button>
+<div id="set"><div>
+  <h2>바로봇 설정</h2>
+  <p id="mode"></p>
+  <input id="key" type="password" placeholder="Gemini API 키 (AIza...)" autocomplete="off">
+  <p>키는 이 폰의 브라우저에만 저장되고, Gemini에 질문을 보낼 때만 쓰여요.</p>
+  <button id="save" type="button">저장하고 닫기</button>
+</div></div>
+<script>
+{
+const NAME = '바로';
+const CITY = { name: '광주', lat: 35.16, lon: 126.85 };
+const GBASE = 'https://generativelanguage.googleapis.com/v1beta/';
+const $ = s => document.querySelector(s);
+const face = $('#face'), eyes = $('#eyes'), say = $('#say'), card = $('#card'), bar = $('#bar'), q = $('#q');
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let sample = null, tts = null, hist = [], busy = false, micOk = !!SR, primed = false, cardTimer = 0;
+
+const store = { get(k) { try { return localStorage.getItem(k) } catch (e) { return null } }, set(k, v) { try { localStorage.setItem(k, v) } catch (e) {} } };
+if (window.claude) {
+  claude.use('sample').then(s => { sample = s; mode() });
+  claude.use('tts').then(t => { tts = t });
+  claude.use('ui');
+}
+
+const setMood = m => { face.className = m || '' };
+const show = (t, hint) => { say.textContent = t; say.className = hint ? 'hint' : '' };
+const idle = () => { busy = false; setMood(''); };
+
+(function blink() {
+  if (!busy && !card.classList.contains('on')) { eyes.classList.add('blink'); setTimeout(() => eyes.classList.remove('blink'), 140) }
+  setTimeout(blink, 2500 + Math.random() * 4000);
+})();
+setInterval(() => { if (!busy && !face.className) eyes.style.transform = `translate(${(Math.random() - .5) * 8}vmin,${(Math.random() - .5) * 4}vmin)` }, 5000);
+
+function showCard(c) {
+  if (!c) return;
+  $('#cbig').textContent = c.big || '';
+  $('#ctitle').textContent = c.title || '';
+  $('#clines').replaceChildren(...(c.lines || []).slice(0, 4).map(t => { const li = document.createElement('li'); li.textContent = t; return li }));
+  card.classList.add('on'); clearTimeout(cardTimer);
+  cardTimer = setTimeout(() => card.classList.remove('on'), 10000);
+}
+
+async function speak(t) {
+  if (tts) { try { await tts.speak(t, { language: 'ko' }); return } catch (e) { if (e && e.code === 'not_granted') tts = null } }
+  if (!('speechSynthesis' in window)) return;
+  await new Promise(r => {
+    const u = new SpeechSynthesisUtterance(t); u.lang = 'ko-KR'; u.rate = 1.05;
+    u.onend = u.onerror = r; speechSynthesis.cancel(); speechSynthesis.speak(u); setTimeout(r, 15000);
+  });
+}
+
+const SKY = c => c == 0 ? '맑음' : c <= 2 ? '구름 조금' : c == 3 ? '흐림' : c <= 48 ? '안개' : c <= 57 ? '이슬비' : c <= 67 ? '비' : c <= 77 ? '눈' : c <= 82 ? '소나기' : c <= 86 ? '눈 소나기' : '뇌우';
+async function weather() {
+  try {
+    const u = `https://api.open-meteo.com/v1/forecast?latitude=${CITY.lat}&longitude=${CITY.lon}&current=temperature_2m,apparent_temperature,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FSeoul&forecast_days=1`;
+    const j = await (await fetch(u)).json();
+    return { t: Math.round(j.current.temperature_2m), feel: Math.round(j.current.apparent_temperature), sky: SKY(j.current.weather_code),
+      hi: Math.round(j.daily.temperature_2m_max[0]), lo: Math.round(j.daily.temperature_2m_min[0]), pop: j.daily.precipitation_probability_max[0] };
+  } catch (e) { return null }
+}
+
+async function claudeText(prompt) {
+  if (sample) return (await sample(prompt, { cache: false, modelTier: 'quick' })).text;
+  const key = store.get('baro_gkey');
+  if (!key) throw new Error('nokey');
+  const model = store.get('baro_gmodel') || await pickModel(key);
+  const r = await fetch(`${GBASE}models/${model}:generateContent`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', 'x-goog-api-key': key },
+    body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: prompt }] }], generationConfig: { responseMimeType: 'application/json', maxOutputTokens: 2048 } })
+  });
+  const j = await r.json();
+  if (!r.ok) throw new Error((j.error && j.error.message) || r.status);
+  const c = j.candidates && j.candidates[0];
+  return ((c && c.content && c.content.parts) || []).map(p => p.text || '').join('');
+}
+
+// 가장 최신 Gemini Flash(라이트 제외)를 키로 조회해 고르고 저장
+async function pickModel(key) {
+  let m = 'gemini-3.6-flash';
+  try {
+    const j = await (await fetch(`${GBASE}models?pageSize=1000`, { headers: { 'x-goog-api-key': key } })).json();
+    const v = n => n.split('-')[1].split('.').map(Number);
+    const ids = (j.models || []).filter(x => (x.supportedGenerationMethods || []).includes('generateContent'))
+      .map(x => x.name.replace('models/', '')).filter(n => /^gemini-\d+(\.\d+)?-flash$/.test(n))
+      .sort((a, b) => { const [a1, a2 = 0] = v(a), [b1, b2 = 0] = v(b); return b1 - a1 || b2 - a2 });
+    if (ids[0]) m = ids[0];
+  } catch (e) {}
+  store.set('baro_gmodel', m);
+  return m;
+}
+
+async function ask(text) {
+  text = text.trim(); if (!text) return idle();
+  busy = true; setMood('think'); show('“' + text + '”', true); card.classList.remove('on');
+  let w = null, extra = '';
+  if (/날씨|기온|비\s?(가|와|올)|우산|눈\s?(이|와|올)|추워|더워|춥|덥/.test(text)) {
+    w = await weather();
+    extra = w ? `\n[${CITY.name} 실시간 날씨: 지금 ${w.t}도(체감 ${w.feel}도), ${w.sky}, 오늘 최고 ${w.hi}도 최저 ${w.lo}도, 비 올 확률 ${w.pop}%]` : '\n[날씨 정보를 가져오지 못했음: 모른다고 말할 것]';
+  }
+  const now = new Date().toLocaleString('ko-KR', { dateStyle: 'full', timeStyle: 'short' });
+  const prompt = `너는 책상 위의 작은 로봇 "${NAME}"야. 주인과 친근한 반말로 대화해. 대답은 1~2문장, 60자 안팎, 소리 내어 읽기 좋게 써(이모지, 괄호, 목록 금지).
+지금은 ${now}, 위치는 ${CITY.name}.
+실시간 정보(교통, 뉴스, 주가 등)는 아래에 데이터로 주어진 것만 쓰고, 없으면 지어내지 말고 아직 모른다고 해.
+JSON 하나로만 답해: {"say":"말할 문장","mood":"neutral|happy|sad|surprised","card":null 또는 {"big":"크게 보일 짧은 값","title":"짧은 제목","lines":["보조 줄"]}}
+card는 시간, 날짜, 숫자, 할 일처럼 화면으로 보면 좋은 게 있을 때만 넣어.
+${hist.length ? '\n최근 대화:\n' + hist.slice(-8).join('\n') : ''}
+주인: ${text}${extra}`;
+  let out;
+  try {
+    const raw = await claudeText(prompt);
+    try { out = JSON.parse((raw.match(/\{[\s\S]*\}/) || [raw])[0]) } catch (e) { out = { say: raw.trim() } }
+  } catch (e) {
+    const m = String(e && (e.code || e.message));
+    out = { say: m === 'nokey' ? '오른쪽 위 톱니바퀴에서 Gemini 키를 먼저 넣어 줘.' : m === 'not_granted' ? 'Claude 사용을 허락해 줘야 대답할 수 있어.' : '앗, 지금은 연결이 안 돼. 잠깐 뒤에 다시 말해 줘.', mood: 'sad' };
+  }
+  const reply = String(out.say || '').slice(0, 300) || '음, 뭐라고 할지 모르겠어.';
+  hist.push('주인: ' + text, NAME + ': ' + reply);
+  if (w) showCard({ big: w.t + '°', title: `${CITY.name} · ${w.sky}`, lines: [`최고 ${w.hi}° / 최저 ${w.lo}°`, `체감 ${w.feel}° · 비 올 확률 ${w.pop}%`] });
+  else showCard(out.card);
+  const m = ['happy', 'sad', 'surprised'].includes(out.mood) ? out.mood : '';
+  setMood('talk ' + m); show(reply);
+  await speak(reply);
+  setMood(m); setTimeout(() => { if (!busy) setMood('') }, 2500);
+  busy = false;
+}
+
+function prime() {
+  if (primed) return; primed = true;
+  try { speechSynthesis.speak(new SpeechSynthesisUtterance('')) } catch (e) {}
+  try { navigator.wakeLock && navigator.wakeLock.request('screen').catch(() => {}) } catch (e) {}
+}
+function openBar() { bar.classList.add('on'); q.focus() }
+
+function listen() {
+  let fin = '', heard = false;
+  const r = new SR(); r.lang = 'ko-KR'; r.interimResults = true;
+  r.onresult = e => { heard = true; const t = [...e.results].map(x => x[0].transcript).join(''); show(t, true); if (e.results[e.results.length - 1].isFinal) fin = t };
+  r.onerror = e => { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { micOk = false; show('마이크를 못 써서 글자로 받을게. 키보드 마이크를 눌러도 돼.', true); idle(); openBar() } };
+  r.onend = () => { if (!micOk) return; if (fin) ask(fin); else { idle(); if (!heard) show('잘 못 들었어. 다시 눌러서 말해 줘.', true) } };
+  try { r.start(); busy = true; setMood('listen'); show('듣고 있어…', true) } catch (e) { micOk = false; openBar() }
+}
+
+face.addEventListener('click', () => { prime(); if (card.classList.contains('on')) return card.classList.remove('on'); if (busy) return; micOk ? listen() : openBar() });
+card.addEventListener('click', () => card.classList.remove('on'));
+$('#kb').addEventListener('click', () => { prime(); bar.classList.contains('on') ? bar.classList.remove('on') : openBar() });
+bar.addEventListener('submit', e => { e.preventDefault(); prime(); const t = q.value; q.value = ''; q.blur(); if (!busy) ask(t) });
+
+function mode() {
+  const gm = store.get('baro_gmodel');
+  $('#mode').textContent = sample ? 'Claude 계정에 연결돼 있어서 키 없이 쓸 수 있어요.' : 'Gemini Flash로 대답해요.' + (gm ? ` (지금 모델: ${gm})` : '');
+  $('#key').style.display = sample ? 'none' : '';
+}
+$('#gear').addEventListener('click', () => { mode(); $('#key').value = store.get('baro_gkey') || ''; $('#set').classList.add('on') });
+$('#save').addEventListener('click', async () => {
+  const k = $('#key').value.trim();
+  if (k && k !== store.get('baro_gkey')) { store.set('baro_gkey', k); $('#mode').textContent = '맞는 모델을 찾는 중…'; await pickModel(k) }
+  $('#set').classList.remove('on');
+});
+mode();
+}
+</script>
+</body>
+</html>
