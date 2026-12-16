@@ -120,6 +120,6 @@ async function send(btn){
  const t=btn.textContent;btn.disabled=true;btn.textContent="보내는 중…";const ok=await post(r);
  toast(ok===2?"✅ 선생님께 보냈어요!":ok?"📤 보냈어요! (선생님 화면에 안 보이면 다시 눌러 주세요)":"보내기 실패: 인터넷 연결을 확인해 주세요 (내용은 이 기기에 저장돼 있어요)");
  if(ok&&W.sent)W.sent(next-1,post,r);
- btn.disabled=false;btn.textContent=t;if(ok&&next<secs.length)go(next)}
+ btn.disabled=false;btn.textContent=t;if(ok&&next<secs.length&&!("stay"in btn.dataset))go(next)}
 document.querySelectorAll("[data-send]").forEach(b=>b.onclick=()=>send(b));
 })();

@@ -99,14 +99,14 @@ R.pad=[it=>lab(it)+`<p class="tip" style="margin:0">사진에 얼굴이 나오�
 
 const full=kind=>{let o=$("rot");if(!o){o=document.createElement("div");o.id="rot";document.body.append(o);o.onclick=()=>o.classList.remove("on")}o.innerHTML=E[kind](S,imgs());o.classList.add("on")};
 R.show=[it=>`<div class="card"><div class="prev" id="${it.id}" style="margin:0"></div></div>`,it=>{
- const d=()=>{$(it.id).innerHTML=`<label style="margin-top:0">📺 발표 화면 미리보기</label>${E[it.kind](S,imgs())}<p class="tip">누르면 크게 — 짝에게 30초 동안 설명해 봐요</p>`;$(it.id).querySelector(".stg").onclick=()=>full(it.kind)};
+ const d=()=>{$(it.id).innerHTML=`<label style="margin-top:0">📺 발표 화면 미리보기</label>${E[it.kind](S,imgs())}<p class="tip">${it.tip||"누르면 크게 — 짝에게 30초 동안 설명해 봐요"}</p>`;$(it.id).querySelector(".stg").onclick=()=>full(it.kind)};
  let t;document.addEventListener("input",()=>{clearTimeout(t);t=setTimeout(d,300)});(on.img=on.img||[]).push(d);
  const f=()=>{if(!S.r_job&&S.job){S.r_job=S.job;save();const e=$("r_job");if(e)e.value=S.job}d()};setTimeout(f);document.addEventListener("click",e=>{if(e.target.closest("#nav,[data-send]"))setTimeout(f,60)})}];
 
 // ---------- 보낸 뒤: 바뀐 그림을 따로 보내고(그림 1장 = 시트 1줄), 임무 완료 도장
 W.sent=async(step,post,row)=>{
  const ok=S.ok=S.ok||[];if(!ok.includes(step))ok.push(step);save();marks();
- let o=$("stamp");if(!o){o=document.createElement("div");o.id="stamp";document.body.append(o)}o.innerHTML=`<div>임무 ${step+1} 완료!<small>${ok.length} / ${W.steps.length} 출동 도장</small></div>`;o.classList.remove("on");void o.offsetWidth;o.classList.add("on");setTimeout(()=>o.classList.remove("on"),1300);beep(220,.18,"square");vib(40);
+ let o=$("stamp");if(!o){o=document.createElement("div");o.id="stamp";document.body.append(o)}o.innerHTML=`<div>임무 ${step+1} 완료!<small>${ok.length} / ${W.steps.length} ${W.stamp||"출동 도장"}</small></div>`;o.classList.remove("on");void o.offsetWidth;o.classList.add("on");setTimeout(()=>o.classList.remove("on"),1300);beep(220,.18,"square");vib(40);
  for(const id of["badge","poster"]){const at=S[id+"_at"],u=ls.get(ik(id));const sent=at+"|"+row["키"];if(!at||!u||S[id+"_sent"]===sent)continue;
   const r={"수업코드":code,"키":row["키"]+"|"+id,"반":S.ban,"번호":S.no,"모둠":S.team||"","캐릭터그림":u,"_json":JSON.stringify({img:id,ban:S.ban,no:S.no})};
   if(await post(r)){S[id+"_sent"]=sent;save()}else toast("그림은 아직 못 보냈어요. 저장 버튼을 한 번 더 눌러 주세요")}};
