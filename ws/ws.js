@@ -87,13 +87,15 @@ R.review=[it=>lab(it)+`<input id="${it.id}" maxlength="40" placeholder="${esc(it
  const d=()=>{const t=new Date(),f=n=>{const x=new Date(t);x.setDate(x.getDate()+n);return `${x.getMonth()+1}/${x.getDate()}(${"일월화수목금토"[x.getDay()]})`};
   $(it.id+"_d").innerHTML=S[it.id]?[[0,"오늘 자기 전","10분 백지 복습"],[1,"1일 뒤","5분"],[7,"1주 뒤","5분"],[30,"1달 뒤","3분"]].map(([n,a,b])=>`<div><b>${f(n)}</b><span>${a}</span><em>${b}</em></div>`).join(""):""};
  bind(it.id);const o=$(it.id).oninput;$(it.id).oninput=()=>{o();d()};d()}];
+// 수업 전용 위젯: cfg 쪽에서 W.widgets(도구)로 위젯을 더할 수 있다 (예: er/kit.js)
+if(W.widgets)Object.assign(R,W.widgets({$,S,save,toast,esc,lab,ls,R,key:K,code:CODE,shot:SHOT}));
 W.steps.forEach((s,i)=>{H.push(`<section><h2><b>${i+1}</b>${s.h}</h2>${s.lead?`<p class="lead">${s.lead}</p>`:""}`);
  let open=false;s.items.forEach(it=>{const raw=it.t==="html"||it.t==="fill"||it.card===false;if(raw&&open){H.push("</div>");open=false}if(!raw&&(!open||it.newcard)){if(open)H.push("</div>");H.push('<div class="card">');open=true}H.push(R[it.t][0](it))});
  if(open)H.push("</div>");H.push(`<button class="btn full" data-send>${i<W.steps.length-1?"💾 저장하고 다음으로":"📤 최종 제출 — 선생님께 보내기"}</button>`);
  if(i===W.steps.length-1&&W.form)H.push(`<a class="btn o full" target="_blank" rel="noopener" href="${W.form}">📝 만족도 조사 하러 가기</a>`);H.push("</section>")});
 H.push(`</main><div id="gate"><div class="card"><h2 style="margin-top:0">👋 나의 정보</h2><div class="row3"><div><label>학년</label><select id="g_grade"><option>1</option><option>2</option><option>3</option></select></div>
 <div><label>반</label><input id="g_ban" inputmode="numeric" maxlength="2" placeholder="예: 3"></div><div><label>번호</label><input id="g_no" inputmode="numeric" maxlength="2" placeholder="예: 12"></div></div>
-${W.team?'<label>모둠 <span class="tip">(모둠 활동일 때)</span></label><input id="g_team" maxlength="10" placeholder="예: 3모둠">':""}<label>이름 <span class="tip">(선택)</span></label><input id="g_name" maxlength="10" placeholder="적지 않아도 돼요">
+${W.team?`<label>모둠 <span class="tip">(모둠 활동일 때)</span></label>${W.teams?`<select id="g_team"><option value="">없음</option>${Array.from({length:W.teams},(_,i)=>`<option>${i+1}모둠</option>`).join("")}</select>`:'<input id="g_team" maxlength="10" placeholder="예: 3모둠">'}`:""}<label>이름 <span class="tip">(선택)</span></label><input id="g_name" maxlength="10" placeholder="적지 않아도 돼요">
 <p class="tip">선생님 화면에는 반·번호로만 보여요. 이름은 화면에 나오지 않아요.</p><button class="btn full" id="g_ok">시작하기</button></div></div><div class="toast" id="toast"></div><footer>${W.foot}</footer>`);
 document.body.innerHTML=H.join("");
 W.steps.forEach(s=>s.items.forEach(it=>R[it.t][1]&&R[it.t][1](it)));
@@ -106,13 +108,18 @@ const gate=()=>{const[g,b]=(S.ban||"-").split("-");if(g)$("g_grade").value=g;$("
 $("g_ok").onclick=()=>{const b=parseInt($("g_ban").value),n=parseInt($("g_no").value);if(!(b>0)||!(n>0))return toast("반과 번호를 숫자로 적어 주세요");S.ban=$("g_grade").value+"-"+b;S.no=n;if(W.team)S.team=$("g_team").value.trim();save();ls.set(W.app+"_name",$("g_name").value.trim());who();$("gate").style.display="none"};
 $("who").onclick=gate;who();if(!S.ban||!S.no)gate();
 const val=v=>Array.isArray(v)?v.map(x=>Array.isArray(x)?x.filter(Boolean).join(" → "):x).filter(Boolean).join(", "):v==null?"":String(v);
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+async function post(r,tries=3){  // 여러 명이 한꺼번에 보내면 시트가 잠깐 잠기므로, 잠시 쉬었다 다시 보낸다
+ const body=JSON.stringify(r),opt={method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body};
+ for(let i=0;i<tries;i++){try{const j=await(await fetch(API,opt)).json();if(j.ok)return 2}catch(e){}if(i<tries-1)await wait(800+Math.random()*2200)}
+ try{await fetch(API,{...opt,mode:"no-cors"});return 1}catch(e){return 0}}
 async function send(btn){
  if(!S.ban||!S.no){gate();return toast("반·번호를 먼저 적어 주세요")}
  const next=secs.indexOf(btn.closest("section"))+1,r={"수업코드":CODE,"키":[CODE,S.ban,S.no].join("|"),"반":S.ban,"번호":S.no,"이름":ls.get(W.app+"_name")||"","모둠":S.team||""};
  Object.entries(W.cols||{}).forEach(([k,id])=>r[k]=val(S[id]));r._json=JSON.stringify(S);
- const body=JSON.stringify(r),t=btn.textContent;btn.disabled=true;btn.textContent="보내는 중…";let ok=true;
- try{const res=await fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body});const j=await res.json();if(!j.ok)throw 0;toast("✅ 선생님께 보냈어요!")}
- catch(e){try{await fetch(API,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body});toast("📤 보냈어요! (선생님 화면에 안 보이면 다시 눌러 주세요)")}catch(e2){ok=false;toast("보내기 실패: 인터넷 연결을 확인해 주세요 (내용은 이 기기에 저장돼 있어요)")}}
+ const t=btn.textContent;btn.disabled=true;btn.textContent="보내는 중…";const ok=await post(r);
+ toast(ok===2?"✅ 선생님께 보냈어요!":ok?"📤 보냈어요! (선생님 화면에 안 보이면 다시 눌러 주세요)":"보내기 실패: 인터넷 연결을 확인해 주세요 (내용은 이 기기에 저장돼 있어요)");
+ if(ok&&W.sent)W.sent(next-1,post,r);
  btn.disabled=false;btn.textContent=t;if(ok&&next<secs.length)go(next)}
 document.querySelectorAll("[data-send]").forEach(b=>b.onclick=()=>send(b));
 })();

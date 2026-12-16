@@ -193,6 +193,7 @@ h1 em{font-style:normal;color:#FFC93C}
   <div class="rbtns">
     <button class="btn" id="again">다시 도전</button>
     <button class="btn ghost" id="toHome">처음으로</button>
+    <button class="btn ghost" id="toSheet" hidden>📋 활동지로 돌아가기</button>
   </div>
 </section>
 </div>
@@ -323,6 +324,7 @@ function finish(){
   const avg=G.log.reduce((s,l)=>s+l.used,0)/n;
   const under=G.log.filter(l=>l.c&&!l.ok&&RANK[l.c]>RANK[l.p.c]).length,over=G.log.filter(l=>l.c&&!l.ok&&RANK[l.c]<RANK[l.p.c]).length,late=G.log.filter(l=>!l.c).length;
   const key='triage_best'+G.si,best=store.get(key)||0,isBest=G.score>best;if(isBest)store.set(key,G.score);
+  store.set('triage_log'+G.si,{at:Date.now(),score:G.score,picks:G.st.pts.map((p,i)=>(G.log[G.order.indexOf(i)]||{}).c||'-')});   // 웹 활동지(../er)가 내 판정을 자동으로 불러가요
   const nick=$('#nick').value.trim(),d=new Date();
   $('#rG').textContent=g;$('#rT').textContent=t;$('#rS').textContent=G.score;
   $('#rM').textContent=[nick,`${G.si+1}단계 ${G.st.name}`,`${d.getMonth()+1}.${d.getDate()}.`,isBest&&G.score?'최고 기록!':''].filter(Boolean).join(' · ');
@@ -344,6 +346,7 @@ $('#mute').onclick=()=>{muted=!muted;store.set('triage_mute',muted);muteUI();mut
 document.addEventListener('visibilitychange',()=>{if(AC)document.hidden?AC.suspend():AC.resume()});
 $('#again').onclick=()=>start(G.si);
 $('#toHome').onclick=()=>show('home');
+if(/[?&]from=er\b/.test(location.search)){const b=$('#toSheet');b.hidden=false;b.className='btn';$('#again').className='btn ghost';b.onclick=()=>location.href='../er/?s=4'}
 const sheet=on=>$('#dim').classList.toggle('on',on);
 $('#howBtn').onclick=$('#hintBtn').onclick=()=>sheet(true);
 $('#closeSheet').onclick=()=>sheet(false);
