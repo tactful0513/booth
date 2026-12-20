@@ -9,7 +9,8 @@
  *  3) 왼쪽 톱니바퀴(프로젝트 설정) → 스크립트 속성 추가: 속성 GEMINI_KEY, 값 = 만든 키
  *     (선택) 속성 GEMINI_MODEL = 쓸 모델 이름. 없으면 키로 쓸 수 있는 가장 최신 Gemini Flash를 자동으로 고른다
  *  4) 배포 → 새 배포 → 유형 '웹 앱' / 실행 사용자 '나' / 액세스 권한 '모든 사용자' → 웹 앱 URL 복사
- *  5) 그 URL을 tech/cfg.js 첫 줄의 ai:"" 안에 넣는다
+ *  5) 복사한 웹 앱 URL(https://script.google.com/macros/s/…/exec)을 Claude 채팅에 붙여 넣는다 → Claude가 웹 활동지 설정(booth 저장소 tech/cfg.js의 ai:"")에 넣고 배포·시험한다.
+ *     ※ URL은 비밀이 아니다. API 키는 3)의 스크립트 속성에만 두고, 채팅이나 이 코드에는 적지 않는다.
  */
 const MAX_PER_DAY = 400;  // 하루 호출 상한(무료 한도 보호)
 const TESTS = ['효과 검증', '현지에서 1년 사용', '설명 없이 처음 써 보기', '지속가능성 심사'];
