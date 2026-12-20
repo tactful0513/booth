@@ -68,11 +68,11 @@ R.shop=[it=>lab(it)+`<div class="bud" id="${it.id}_b"></div><div class="shop" id
  const draw=()=>{const c=cost();$(it.id+"_b").innerHTML=`<b>${it.bl||"예산"}</b> <span class="${c>it.budget?"over":""}">${c} / ${it.budget}${it.unit}</span><div><i style="width:${Math.min(100,c/it.budget*100)}%"></i></div>`;
   $(it.id).innerHTML=it.items.map((x,i)=>`<button data-i="${i}" class="${S[it.id].includes(x.n)?"on":""}"><span>${x.e}</span><b>${x.n}</b><em>${x.c}${it.unit}</em><small>${x.d}</small></button>`).join("");
   $(it.id).querySelectorAll("button").forEach(b=>b.onclick=()=>{const x=it.items[+b.dataset.i];if(S[it.id].includes(x.n))S[it.id]=S[it.id].filter(n=>n!==x.n);else{if(cost()+x.c>it.budget)return toast(`${it.bl||"예산"}이 부족해요! 다른 것을 빼고 골라 보세요`);S[it.id].push(x.n)}S[it.id+"_res"]="";save();draw()});
-  $(it.id+"_g").innerHTML=it.stats.map(([k,n])=>`<span>${n}</span><div><i style="width:${Math.min(100,stat(k)/mx(k)*100)}%"></i></div><em>${stat(k)}</em>`).join("");
+  $(it.id+"_g").innerHTML=it.stats.map(([k,n])=>`<span>${n}</span><div><i style="width:${Math.min(100,stat(k)/mx(k)*100)}%"></i></div><em>${stat(k)}${it.tests&&it.tword?"/"+Math.max(...it.tests.map(t=>t.need[k]||0)):""}</em>`).join("");
   if(it.tests)$(it.id+"_r").innerHTML=S[it.id+"_res"]||""};
  if(it.tests)$(it.id+"_t").onclick=()=>{if(!S[it.id].length)return toast("먼저 하나 이상 골라 보세요");let ok=0;
-  const h=it.tests.map(t=>{const pass=Object.keys(t.need).every(k=>stat(k)>=t.need[k]);ok+=pass;return `<div class="ex ${pass?"win":"lose"}"><b>${t.e} ${t.n}</b> — ${pass?"✅ "+t.win:"💥 "+t.lose}</div>`}).join("");
-  S[it.id+"_ok"]=ok;S[it.id+"_res"]=h+`<p class="qp">${it.tests.length}개 시험 중 ${ok}개 통과 ${ok===it.tests.length?"🏆":""}</p>`;save();draw()};draw()}];
+  const h=it.tests.map(t=>{const pass=Object.keys(t.need).every(k=>stat(k)>=t.need[k]);ok+=pass;return `<div class="ex ${pass?"win":"lose"}"><b>${t.e} ${t.n}</b> — ${pass?"✅ "+t.win:(it.lico||"💥")+" "+t.lose}</div>`}).join("");
+  S[it.id+"_ok"]=ok;S[it.id+"_res"]=h+`<p class="qp">${it.tests.length}개 ${it.tword||"시험"} 중 ${ok}개 통과 ${ok===it.tests.length?"🏆":""}</p>`;save();draw()};draw()}];
 R.draw=[it=>lab(it)+`<div class="dr" id="${it.id}_c">${it.empty||"버튼을 눌러 카드를 뽑아요"}</div><button class="btn w full" id="${it.id}">${it.btn||"🎴 카드 뽑기"}</button>`,it=>{
  const show=()=>{if(S[it.id])$(it.id+"_c").innerHTML=`<b>${esc(S[it.id])}</b>`};$(it.id).onclick=()=>{let c;do c=it.cards[Math.floor(Math.random()*it.cards.length)];while(c===S[it.id]&&it.cards.length>1);S[it.id]=c;save();show()};show()}];
 R.flash=[it=>lab(it)+`<div id="${it.id}"></div><button class="btn o full" id="${it.id}_t">🧠 안 보고 꺼내기 테스트</button><div id="${it.id}_q"></div>`,it=>{
@@ -83,6 +83,18 @@ R.flash=[it=>lab(it)+`<div id="${it.id}"></div><button class="btn o full" id="${
   const next=()=>{if(i>=cs.length){S[it.id+"_ok"]=ok+"/"+cs.length;save();q.innerHTML=`<div class="ex win"><b>${cs.length}장 중 ${ok}장 성공!</b> 틀린 카드는 내일 한 번 더 — 그게 '간격 반복'이에요.</div>`;return}
    q.innerHTML=`<div class="dr"><small>${i+1} / ${cs.length}</small><b>${esc(cs[i][0])}</b><p id="fa" style="visibility:hidden">${esc(cs[i][1])}</p></div><button class="btn full" id="fs">답 떠올렸으면 → 뒤집기</button>`;
    $("fs").onclick=()=>{$("fa").style.visibility="visible";$("fs").outerHTML=`<div class="row2"><button class="btn g" id="fo">⭕ 맞혔어요</button><button class="btn w" id="fx">❌ 틀렸어요</button></div>`;$("fo").onclick=()=>{ok++;i++;next()};$("fx").onclick=()=>{i++;next()}}};next()}}];
+// AI 심사: W.ai(Apps Script 프록시 주소)로 it.fields의 답을 보내 {tests:[{n,pass,why}],sum,q:[]}를 받는다. 주소가 없거나 실패하면 it.tests 기준으로 서로 심사한다.
+R.ai=[it=>lab(it)+`<div class="ex">${it.tests.map(t=>`<div><b>${t.e} ${t.n}</b> — ${t.q}</div>`).join("")}</div><button class="btn o full" id="${it.id}_t"></button><div id="${it.id}_r"></div>`,it=>{
+ const mx=it.max||3,b=$(it.id+"_t"),used=()=>S[it.id+"_n"]||0;
+ const draw=()=>{const r=S[it.id];b.textContent=!W.ai?"🤝 옆 모둠과 서로 심사해요":used()>=mx?"AI 심사를 모두 썼어요":`${it.btn||"🤖 AI 심사 받기"} (${mx-used()}번 남음)`;b.disabled=!W.ai||used()>=mx;
+  $(it.id+"_r").innerHTML=!r?"":r.tests.map((t,i)=>`<div class="ex ${t.pass?"win":"lose"}"><b>${(it.tests[i]||{}).e||""} ${esc(t.n)}</b> — ${t.pass?"✅":"💡"} ${esc(t.why)}</div>`).join("")+`<div class="ex"><b>🧑‍⚖️ 총평</b> — ${esc(r.sum)}${(r.q||[]).map(q=>`<div>❓ ${esc(q)}</div>`).join("")}</div><p class="tip">AI의 예상일 뿐이에요. 맞는지 모둠에서 따져 보고, 아래에 고친 점을 적어요.</p>`};
+ b.onclick=async()=>{const miss=(it.need||[]).find(k=>!String(S[k]||"").trim());if(miss)return toast(`먼저 '${it.fields[miss]}'을(를) 적어 주세요`);
+  const f={};Object.keys(it.fields).forEach(k=>f[k]=val(S[k]).slice(0,200));b.disabled=true;b.textContent="🤖 AI가 설계를 읽는 중… (10초쯤 걸려요)";
+  try{const j=await(await fetch(W.ai,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({app:W.app,f})})).json();
+   if(!j.ok||!j.r||!Array.isArray(j.r.tests)||!j.r.tests.length)throw j.error||"";
+   S[it.id]={tests:j.r.tests.slice(0,it.tests.length).map(t=>({n:String(t.n||""),pass:!!t.pass,why:String(t.why||"")})),sum:String(j.r.sum||""),q:(j.r.q||[]).slice(0,2).map(String)};
+   S[it.id+"_sum"]=S[it.id].sum;S[it.id+"_ok"]=S[it.id].tests.filter(t=>t.pass).length;S[it.id+"_n"]=used()+1;save()}
+  catch(e){toast(String(e).includes("limit")||String(e).includes("429")?"AI가 지금 바빠요. 30초 뒤에 다시 눌러 주세요":"AI 연결이 안 돼요. 위 기준으로 옆 모둠과 서로 심사해요")}draw()};draw()}];
 R.review=[it=>lab(it)+`<input id="${it.id}" maxlength="40" placeholder="${esc(it.ph||"")}"><div class="rv" id="${it.id}_d"></div>`,it=>{
  const d=()=>{const t=new Date(),f=n=>{const x=new Date(t);x.setDate(x.getDate()+n);return `${x.getMonth()+1}/${x.getDate()}(${"일월화수목금토"[x.getDay()]})`};
   $(it.id+"_d").innerHTML=S[it.id]?[[0,"오늘 자기 전","10분 백지 복습"],[1,"1일 뒤","5분"],[7,"1주 뒤","5분"],[30,"1달 뒤","3분"]].map(([n,a,b])=>`<div><b>${f(n)}</b><span>${a}</span><em>${b}</em></div>`).join(""):""};
