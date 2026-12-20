@@ -89,7 +89,7 @@ R.ai=[it=>lab(it)+`<div class="ex">${it.tests.map(t=>`<div><b>${t.e} ${t.n}</b> 
  const draw=()=>{const r=S[it.id];b.textContent=!W.ai?"🤝 옆 모둠과 서로 심사해요":used()>=mx?"AI 심사를 모두 썼어요":`${it.btn||"🤖 AI 심사 받기"} (${mx-used()}번 남음)`;b.disabled=!W.ai||used()>=mx;
   $(it.id+"_r").innerHTML=!r?"":r.tests.map((t,i)=>`<div class="ex ${t.pass?"win":"lose"}"><b>${(it.tests[i]||{}).e||""} ${esc(t.n)}</b> — ${t.pass?"✅":"💡"} ${esc(t.why)}</div>`).join("")+`<div class="ex"><b>🧑‍⚖️ 총평</b> — ${esc(r.sum)}${(r.q||[]).map(q=>`<div>❓ ${esc(q)}</div>`).join("")}</div><p class="tip">AI의 예상일 뿐이에요. 맞는지 모둠에서 따져 보고, 아래에 고친 점을 적어요.</p>`};
  b.onclick=async()=>{const miss=(it.need||[]).find(k=>!String(S[k]||"").trim());if(miss)return toast(`먼저 '${it.fields[miss]}'을(를) 적어 주세요`);
-  const f={};Object.keys(it.fields).forEach(k=>f[k]=val(S[k]).slice(0,200));b.disabled=true;b.textContent="🤖 AI가 설계를 읽는 중… (10초쯤 걸려요)";
+  const f={};Object.keys(it.fields).forEach(k=>f[k]=val(S[k]).slice(0,200));b.disabled=true;b.textContent="🤖 AI가 설계를 읽는 중… (15초쯤 걸려요)";
   try{const j=await(await fetch(W.ai,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({app:W.app,f})})).json();
    if(!j.ok||!j.r||!Array.isArray(j.r.tests)||!j.r.tests.length)throw j.error||"";
    S[it.id]={tests:j.r.tests.slice(0,it.tests.length).map(t=>({n:String(t.n||""),pass:!!t.pass,why:String(t.why||"")})),sum:String(j.r.sum||""),q:(j.r.q||[]).slice(0,2).map(String)};

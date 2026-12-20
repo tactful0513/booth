@@ -1,5 +1,5 @@
 // 「적정기술 발명 프로젝트」 웹 활동지 설정 (엔진: ../ws/ws.js · ../ws/board.js)
-window.WS={app:"tech",code:"TECH",ai:"",team:true,title:"🛠️ 적정기술 발명 연구소",sub:"30만 원으로 세상을 구할 수 있을까? — 문제 발굴부터 피칭까지",foot:"바로교육연구소 · 적정기술 발명 진로 수업",
+window.WS={app:"tech",code:"TECH",ai:"https://script.google.com/macros/s/AKfycbyMRogwoTeewkNTuTVfDlo58Ly0Crxad42e06p37XEaX_5jFVccVbcEAIeV1rvQHzX6/exec",team:true,title:"🛠️ 적정기술 발명 연구소",sub:"30만 원으로 세상을 구할 수 있을까? — 문제 발굴부터 피칭까지",foot:"바로교육연구소 · 적정기술 발명 진로 수업",
 form:"https://docs.google.com/forms/d/e/1FAIpQLSfaBq_U86mkgOFhHquvLy2-Fp9HRZKmhNOEJpTFhJA9Og1Mfw/viewform",
 steps:[
 {nav:"1. 문제 발견",h:"이거 왜 아직 안 고쳐졌지?",lead:"내가 찾아온 '불편한 문제'를 적어요. 사소해 보여도 좋아요!",items:[
