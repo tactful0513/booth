@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>선생님 화면 · 뉴로 마케팅 디렉터</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🧠</text></svg>">
+<link rel="stylesheet" href="s.css">
+<style>
+/* 교실 TV용: 큰 글씨, 한 화면에 한 주제 */
+body{background:#f3f4f8;font-size:20px}
+#hd{display:flex;align-items:center;gap:14px;padding:12px 24px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+#hd .logo{font-size:30px}#hd select,#hd button{width:auto;margin:0;font-size:16px;padding:8px 12px;border-radius:10px;background:#f0f1f5;border:0;font-weight:600}
+#hd .sp{flex:1}#st{font-size:15px;color:var(--sub)}
+#tabs{display:flex;gap:8px;padding:12px 24px;overflow-x:auto;background:#fff;border-bottom:1px solid var(--line)}
+#tabs button{flex:none;padding:10px 16px;border-radius:99px;background:#f0f1f5;font-size:18px;font-weight:700;color:#4a4d5c}#tabs button.on{background:var(--ig);color:#fff}
+#bd{padding:22px 24px 40px;max-width:1800px;margin:0 auto}
+h1{font-size:34px;letter-spacing:-.03em;margin:0 0 4px}h1 small{font-size:18px;font-weight:500;margin-left:10px}
+.pn2{background:#fff;border-radius:22px;padding:22px 24px;box-shadow:0 2px 12px rgba(22,22,29,.06)}
+.pn2 h2{font-size:24px;letter-spacing:-.02em;margin-bottom:12px}.pn2 h2 small{font-size:15px;font-weight:500;margin-left:8px}
+.cols{display:grid;gap:18px;margin-top:16px}.c2{grid-template-columns:1fr 1fr}.c3{grid-template-columns:repeat(3,1fr)}.c4{grid-template-columns:repeat(4,1fr)}.c5{grid-template-columns:repeat(5,1fr)}.cj{grid-template-columns:440px 1fr}
+.bar{display:grid;grid-template-columns:var(--w,150px) 1fr 44px;align-items:center;gap:12px;margin-top:10px;font-weight:700;font-size:19px}
+.bar>div{height:28px;border-radius:99px;background:#eef0f5;overflow:hidden}.bar i{display:block;height:100%;border-radius:99px;background:var(--c,linear-gradient(90deg,#ee2a7b,#6228d7));transition:width .5s}
+.bar b{text-align:right;font-size:22px}.bar.mx span{color:var(--pk)}
+#qr{background:#fff;padding:14px;border-radius:18px;display:inline-block}#qr img,#qr canvas{display:block}
+.url{font-size:26px;font-weight:800;letter-spacing:-.02em;margin-top:12px;word-break:break-all}
+.big{font-size:84px;font-weight:800;letter-spacing:-.04em;line-height:1;background:var(--ig);-webkit-background-clip:text;background-clip:text;color:transparent}
+.tm{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.tm span{background:#f0f1f5;border-radius:99px;padding:6px 14px;font-weight:700;font-size:18px}
+.ty{text-align:center;border-radius:22px;padding:22px 12px;color:#fff;background:linear-gradient(160deg,var(--c),#16161d 150%)}
+.ty .e{font-size:60px;line-height:1.1}.ty h3{font-size:25px;margin:4px 0 0;letter-spacing:-.03em}.ty .n{font-size:74px;font-weight:800;line-height:1.05}.ty p{font-size:16px;opacity:.9;margin-top:6px;line-height:1.5}
+table{width:100%;border-collapse:collapse;font-size:24px}td,th{padding:11px 12px;text-align:left;border-bottom:1px solid var(--line)}th{font-size:16px;color:var(--sub)}
+tr.m1 td{font-size:32px;font-weight:800;background:#fff7e0}tr.m2 td,tr.m3 td{font-weight:700;background:#fafafb}td.r{text-align:right;font-variant-numeric:tabular-nums}
+.say{background:#f6f7fa;border-radius:14px;padding:10px 14px;margin-top:8px;font-size:18px;display:flex;gap:8px;justify-content:space-between}.say small{flex:none;font-size:14px}
+.pc{position:relative;border-radius:20px;overflow:hidden;background:#fff;box-shadow:0 2px 12px rgba(22,22,29,.08)}
+.pc .vz{min-height:270px}.pc .vb blockquote,.pc .vc blockquote{font-size:30px}.pc .vp li{font-size:15px}.pc .vp h4{font-size:28px}
+.pc .mt{display:flex;align-items:center;gap:10px;padding:10px 14px;font-size:18px;font-weight:700}.pc .mt b{margin-left:auto;color:#ed4956;font-size:22px}
+.pc .hd{position:absolute;right:8px;top:8px;font-size:13px;background:rgba(255,255,255,.85);border-radius:99px;padding:3px 9px;color:#555;opacity:0}.pc:hover .hd{opacity:1}
+.pc .md{position:absolute;left:10px;top:8px;font-size:44px;filter:drop-shadow(0 3px 6px rgba(0,0,0,.3))}
+.pc.w1{outline:5px solid #f9ce34}
+.rate{text-align:center}.rate .big{font-size:70px}.rate p{font-size:18px;color:var(--sub);margin-top:4px}.rate em{display:block;font-style:normal;font-weight:800;font-size:22px;margin-top:6px;min-height:32px}
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:18px}.vs h3{font-size:18px;color:var(--sub);margin:0}
+.none{color:var(--sub);text-align:center;padding:50px 0;font-size:22px}
+.aw{border-radius:18px;background:#fff7e0;padding:16px;text-align:center}.aw h3{font-size:22px;margin:0}.aw small{display:block;font-size:14px}.aw .w{font-size:40px;font-weight:800;margin-top:6px}.aw .o{font-size:15px;color:var(--sub)}
+</style>
+</head>
+<body>
+<header id="hd"><b class="logo">Neurogram</b><span class="pill" id="code"></span><select id="ban" aria-label="반 고르기"></select><span class="sp"></span><button id="unhide" hidden></button><span id="st"></span><button id="re">↻ 새로고침</button></header>
+<nav id="tabs"></nav>
+<main id="bd"></main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="core.js"></script>
+<script>if(new URLSearchParams(location.search).has("demo"))document.write('<script src="demo.js"><\/script>')</script>
+<script src="board.js"></script>
+</body>
+</html>
