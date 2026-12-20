@@ -7,7 +7,7 @@
  *  1) script.google.com → 새 프로젝트 → 이 코드를 통째로 붙여넣기
  *  2) aistudio.google.com/apikey 에서 무료 API 키 만들기
  *  3) 왼쪽 톱니바퀴(프로젝트 설정) → 스크립트 속성 추가: 속성 GEMINI_KEY, 값 = 만든 키
- *     (선택) 속성 GEMINI_MODEL = 쓸 모델 이름. 없으면 gemini-flash-latest
+ *     (선택) 속성 GEMINI_MODEL = 쓸 모델 이름. 없으면 키로 쓸 수 있는 가장 최신 Gemini Flash를 자동으로 고른다
  *  4) 배포 → 새 배포 → 유형 '웹 앱' / 실행 사용자 '나' / 액세스 권한 '모든 사용자' → 웹 앱 URL 복사
  *  5) 그 URL을 tech/cfg.js 첫 줄의 ai:"" 안에 넣는다
  */
@@ -40,7 +40,7 @@ function doPost(e) {
       + '출력은 JSON 하나만: {"tests":[{"n":"효과 검증","pass":true,"why":""},{"n":"현지에서 1년 사용","pass":true,"why":""},{"n":"설명 없이 처음 써 보기","pass":true,"why":""},{"n":"지속가능성 심사","pass":true,"why":""}],"sum":"","q":["",""]}\n'
       + '<설계>\n' + design + '\n</설계>';
 
-    const model = P.getProperty('GEMINI_MODEL') || 'gemini-flash-latest';
+    const model = P.getProperty('GEMINI_MODEL') || pickModel_(key);
     const req = {
       method: 'post', contentType: 'application/json', headers: { 'x-goog-api-key': key }, muteHttpExceptions: true,
       payload: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { temperature: 0.6, maxOutputTokens: 2048, responseMimeType: 'application/json' } })
@@ -55,6 +55,21 @@ function doPost(e) {
   } catch (err) {
     return out_({ ok: false, error: String(err) });
   }
+}
+
+// 키로 쓸 수 있는 모델 목록에서 가장 최신 Gemini Flash(라이트 제외)를 고른다. 6시간 기억. (booth/barobot과 같은 방식)
+function pickModel_(key) {
+  const cache = CacheService.getScriptCache(), hit = cache.get('model'); if (hit) return hit;
+  let m = 'gemini-3.6-flash';
+  try {
+    const j = JSON.parse(UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=1000', { headers: { 'x-goog-api-key': key }, muteHttpExceptions: true }).getContentText());
+    const v = n => n.split('-')[1].split('.').map(Number);
+    const ids = (j.models || []).filter(x => (x.supportedGenerationMethods || []).indexOf('generateContent') >= 0)
+      .map(x => x.name.replace('models/', '')).filter(n => /^gemini-\d+(\.\d+)?-flash$/.test(n))
+      .sort((x, y) => { const a = v(x), b = v(y); return b[0] - a[0] || (b[1] || 0) - (a[1] || 0); });
+    if (ids[0]) m = ids[0];
+  } catch (e) {}
+  cache.put('model', m, 21600); return m;
 }
 
 function doGet() { return out_({ ok: true, about: 'ai-proxy' }); }
