@@ -7,7 +7,7 @@
  *  1) script.google.com → 새 프로젝트 → 이 코드를 통째로 붙여넣기
  *  2) aistudio.google.com/apikey 에서 무료 API 키 만들기
  *  3) 왼쪽 톱니바퀴(프로젝트 설정) → 스크립트 속성 추가: 속성 GEMINI_KEY, 값 = 만든 키
- *     (선택) 속성 GEMINI_MODEL = 쓸 모델 이름. 없으면 키로 쓸 수 있는 가장 최신 Gemini Flash를 자동으로 고른다
+ *     (선택) 속성 GEMINI_MODEL = 모델 ID(예: gemini-3.6-flash). 보통은 넣지 않는다 — 없으면 가장 최신 Gemini Flash를 자동으로 고른다
  *  4) 배포 → 새 배포 → 유형 '웹 앱' / 실행 사용자 '나' / 액세스 권한 '모든 사용자' → 웹 앱 URL 복사
  *  5) 복사한 웹 앱 URL(https://script.google.com/macros/s/…/exec)을 Claude 채팅에 붙여 넣는다 → Claude가 웹 활동지 설정(booth 저장소 tech/cfg.js의 ai:"")에 넣고 배포·시험한다.
  *     ※ URL은 비밀이 아니다. API 키는 3)의 스크립트 속성에만 두고, 채팅이나 이 코드에는 적지 않는다.
@@ -41,7 +41,7 @@ function doPost(e) {
       + '출력은 JSON 하나만: {"tests":[{"n":"효과 검증","pass":true,"why":""},{"n":"현지에서 1년 사용","pass":true,"why":""},{"n":"설명 없이 처음 써 보기","pass":true,"why":""},{"n":"지속가능성 심사","pass":true,"why":""}],"sum":"","q":["",""]}\n'
       + '<설계>\n' + design + '\n</설계>';
 
-    const model = P.getProperty('GEMINI_MODEL') || pickModel_(key);
+    const model = modelProp_(P) || pickModel_(key);
     const url = 'https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent';
     const mk = cfg => ({ method: 'post', contentType: 'application/json', headers: { 'x-goog-api-key': key }, muteHttpExceptions: true,
       payload: JSON.stringify(Object.assign({ contents: [{ parts: [{ text: prompt }] }] }, cfg ? { generationConfig: cfg } : {})) });
@@ -72,6 +72,9 @@ function pickModel_(key) {
   cache.put('model', m, 21600); return m;
 }
 
+// 스크립트 속성 GEMINI_MODEL은 'gemini-…' 형식일 때만 쓴다("Gemini Flash"처럼 적으면 무시하고 자동 선택)
+function modelProp_(P) { const m = (P.getProperty('GEMINI_MODEL') || '').trim().replace(/^models\//, ''); return /^gemini-[a-z0-9.-]+$/.test(m) ? m : ''; }
+
 // Gemini가 돌려준 오류 설명(키는 들어 있지 않다)
 function errText_(res) { try { const e = JSON.parse(res.getContentText()).error; return (e.status + ': ' + e.message).slice(0, 240); } catch (x) { return ''; } }
 
@@ -82,5 +85,5 @@ function doGet(e) {
   if (!key) return out_({ ok: false, hasKey: false });
   const r = UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=1', { headers: { 'x-goog-api-key': key }, muteHttpExceptions: true });
   return out_({ ok: r.getResponseCode() === 200, hasKey: true, keyLength: key.length, keyHasSpace: /\s/.test(key), list: r.getResponseCode(), detail: r.getResponseCode() === 200 ? '' : errText_(r),
-    model: P.getProperty('GEMINI_MODEL') || (r.getResponseCode() === 200 ? pickModel_(key) : '') });
+    model: modelProp_(P) || (r.getResponseCode() === 200 ? pickModel_(key) : '') });
 }
