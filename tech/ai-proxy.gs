@@ -42,14 +42,13 @@ function doPost(e) {
       + '<설계>\n' + design + '\n</설계>';
 
     const model = P.getProperty('GEMINI_MODEL') || pickModel_(key);
-    const req = {
-      method: 'post', contentType: 'application/json', headers: { 'x-goog-api-key': key }, muteHttpExceptions: true,
-      payload: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { temperature: 0.6, maxOutputTokens: 2048, responseMimeType: 'application/json' } })
-    };
     const url = 'https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent';
-    let res = UrlFetchApp.fetch(url, req);
-    if (res.getResponseCode() === 429) { Utilities.sleep(6000); res = UrlFetchApp.fetch(url, req); }  // 1분 한도에 걸리면 한 번만 다시
-    if (res.getResponseCode() !== 200) return out_({ ok: false, error: 'gemini ' + res.getResponseCode() });
+    const mk = cfg => ({ method: 'post', contentType: 'application/json', headers: { 'x-goog-api-key': key }, muteHttpExceptions: true,
+      payload: JSON.stringify(Object.assign({ contents: [{ parts: [{ text: prompt }] }] }, cfg ? { generationConfig: cfg } : {})) });
+    let res = UrlFetchApp.fetch(url, mk({ maxOutputTokens: 2048, responseMimeType: 'application/json' }));
+    if (res.getResponseCode() === 429) { Utilities.sleep(6000); res = UrlFetchApp.fetch(url, mk({ maxOutputTokens: 2048, responseMimeType: 'application/json' })); }  // 1분 한도에 걸리면 한 번만 다시
+    if (res.getResponseCode() === 400) res = UrlFetchApp.fetch(url, mk(null));  // 모델이 설정값을 받지 않는 경우: 설정 없이 한 번 더
+    if (res.getResponseCode() !== 200) return out_({ ok: false, error: 'gemini ' + res.getResponseCode(), model: model, detail: errText_(res) });
     const text = JSON.parse(res.getContentText()).candidates[0].content.parts.map(p => p.text || '').join('');
     const r = JSON.parse(text.replace(/^```(?:json)?\s*|\s*```$/g, ''));
     return out_({ ok: true, r: r });
@@ -73,4 +72,15 @@ function pickModel_(key) {
   cache.put('model', m, 21600); return m;
 }
 
-function doGet() { return out_({ ok: true, about: 'ai-proxy' }); }
+// Gemini가 돌려준 오류 설명(키는 들어 있지 않다)
+function errText_(res) { try { const e = JSON.parse(res.getContentText()).error; return (e.status + ': ' + e.message).slice(0, 240); } catch (x) { return ''; } }
+
+// 주소 끝에 ?diag=1 을 붙이면 설정 상태를 알려 준다(키 값은 내보내지 않는다)
+function doGet(e) {
+  if (!(e && e.parameter && e.parameter.diag)) return out_({ ok: true, about: 'ai-proxy' });
+  const P = PropertiesService.getScriptProperties(), key = P.getProperty('GEMINI_KEY');
+  if (!key) return out_({ ok: false, hasKey: false });
+  const r = UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=1', { headers: { 'x-goog-api-key': key }, muteHttpExceptions: true });
+  return out_({ ok: r.getResponseCode() === 200, hasKey: true, keyLength: key.length, keyHasSpace: /\s/.test(key), list: r.getResponseCode(), detail: r.getResponseCode() === 200 ? '' : errText_(r),
+    model: P.getProperty('GEMINI_MODEL') || (r.getResponseCode() === 200 ? pickModel_(key) : '') });
+}
