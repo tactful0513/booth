@@ -6,6 +6,8 @@ const $=id=>document.getElementById(id),DEMO=Q.has("demo");
 if(Q.get("c"))ls.set("neuro_code",Q.get("c").trim().toUpperCase().replace(/[^A-Z0-9_-]/g,"").slice(0,16));
 // 반마다 따로 모인다: 수업코드 JM1229 + 1학년 3반 → JM1229-13 (주소가 이미 JM1229-13처럼 반까지 정하면 그대로 쓴다)
 const BASE=DEMO?"DEMO":(ls.get("neuro_code")||"JM1229"),K="neuro_state_"+BASE;let CODE=BASE;
+// 전남미용고(JM1229) 기록은 2026-12-31 오전 9시에 시트에서 지운다 — 그 뒤에 이 화면을 열면 폰에 남은 기록(입력·그림)도 지운다
+if(/^JM1229(-\d+)?$/.test(BASE)&&Date.now()>Date.parse("2026-12-31T09:00:00+09:00"))try{Object.keys(localStorage).filter(k=>k.startsWith(K)).forEach(k=>localStorage.removeItem(k))}catch(e){}
 let S={};if(DEMO){S=JSON.parse(JSON.stringify(window.DEMO_ROWS[0]));if(Q.get("demo")==="mid")["card","plan","judge_at"].forEach(k=>delete S[k])}  // ?demo=mid: 3차시 직전 모습
 else try{S=obj(JSON.parse(ls.get(K)||"{}"))}catch(e){}
 if(!DEMO&&obj(S.plan).at)setTimeout(()=>stripSoon(),0);
