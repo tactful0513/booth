@@ -175,3 +175,10 @@ label{display:block;font-weight:700;font-size:14px;margin-top:14px}label small{f
 .ml i{font-style:normal;font-size:13px;color:var(--pk)}.ml i.d{color:#1fa463}
 .mine{margin:0 16px 12px;border-radius:var(--r);overflow:hidden;background:#fff;box-shadow:0 2px 10px rgba(22,22,29,.06)}.mine>small{display:block;padding:9px 12px;font-weight:600}.mine .vz{min-height:0}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* 스토리보드 그림판 */
+.pad{display:flex;gap:10px;align-items:flex-start;margin:10px 0 4px}
+.pad canvas{width:min(210px,58vw);aspect-ratio:9/16;background:#fff;border:1.5px solid var(--line);border-radius:14px;touch-action:none;box-shadow:0 1px 6px rgba(22,22,29,.06)}
+.pt{display:flex;flex-direction:column;gap:8px}.pt button{width:40px;height:40px;border-radius:50%;border:2px solid #fff;background:var(--c,#f0f1f5);box-shadow:0 0 0 1.5px var(--line);font-size:18px;padding:0}
+.pt button.on{box-shadow:0 0 0 3px var(--pk,#ee2a7b)}
+.sb{display:block;width:100%;border-radius:10px;margin-top:10px;background:#fff}

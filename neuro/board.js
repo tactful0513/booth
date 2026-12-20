@@ -1,10 +1,12 @@
 // 뉴로그램 선생님 화면 — board.html?code=수업코드 · ?demo(예시) · #탭이름. 10초마다 새로 읽는다.
 (()=>{
 const {Q,ls,esc,arr,obj,str,SW,SWK,TYPES,ADS,M,AWARDS,done,rid,fetchRows,posts,visual}=N;
-const $=id=>document.getElementById(id),DEMO=Q.has("demo"),CODE=DEMO?"DEMO":(Q.get("code")||Q.get("c")||"JM1229").trim().toUpperCase().replace(/[^A-Z0-9_-]/g,"").slice(0,12);
+const $=id=>document.getElementById(id),DEMO=Q.has("demo"),CODE=DEMO?"DEMO":(Q.get("code")||Q.get("c")||"JM1229").trim().toUpperCase().replace(/[^A-Z0-9_-]/g,"").slice(0,20);
+// 학생 화면은 반마다 따로 모인다(JM1229 → 1학년 3반은 JM1229-13). 주소에 반이 없으면 위쪽에서 반을 골라 그 반만 읽는다
+const CM=!DEMO&&!/-\d+$/.test(CODE),CK="neuro_board_cls_"+CODE,ALLB=[1,2,3].flatMap(g=>Array.from({length:15},(_,i)=>g+"-"+(i+1)));
 const TABS=[["join","📱 참여 현황"],["type","🧠 스위치 유형"],["quiz","⚡ 퀴즈 랭킹"],["hunt","🎯 스위치 헌터"],["lab","🧪 실험실"],["battle","🤪 B급 배틀"],["card","🗞️ 카드뉴스 카피"],["plan","🎬 15초 광고 기획"],["judge","🏆 발표회 심사"]];
 const HK="neuro_hide_"+CODE,stu=location.href.replace(/board\.html.*$/,"")+(DEMO?"?demo":"?c="+CODE);
-let ALL=DEMO?window.DEMO_ROWS:[],TAB=TABS.some(t=>t[0]===location.hash.slice(1))?location.hash.slice(1):"join",BAN="",ANS=false,sig="",HIDE=new Set();
+let ALL=DEMO?window.DEMO_ROWS:[],TAB=TABS.some(t=>t[0]===location.hash.slice(1))?location.hash.slice(1):"join",BAN=CM?(ls.get(CK)||""):"",ANS=false,sig="",HIDE=new Set();
 try{HIDE=new Set(JSON.parse(ls.get(HK)||"[]"))}catch(e){}
 const cnt=(list,keys)=>{const c=Object.fromEntries(keys.map(k=>[k,0]));list.forEach(v=>v in c&&c[v]++);return c};
 // 막대: c={항목:수}. of를 주면 그 수를 100%로(여러 개 고르는 문항), 없으면 합계가 100%
@@ -52,17 +54,19 @@ judge(R){const J=R.filter(r=>r.judge_at&&!HIDE.has("judge:"+rid(r)));if(!J.lengt
  <div class="cols c4">${[0,1,2,3,4,5,6].map(i=>{const a=J.map(r=>[r,obj(arr(obj(r.judge).t)[i])]).filter(x=>arr(x[1].sw).length||str(x[1].cm));if(!a.length)return "";
   return `<div class="pn2"><h2>${i+1}모둠 <small>${esc(mode(a.map(x=>str(x[1].prod).trim())))}</small></h2>${swBars(a.map(x=>arr(x[1].sw)),{w:128})}${a.filter(x=>str(x[1].cm)).slice(0,3).map(x=>say(str(x[1].cm),x[0],"judge:"+rid(x[0]))).join("")}</div>`}).join("")}</div>`}};
 
-function draw(){const bans=[...new Set(ALL.map(r=>str(r.ban)))].sort();if(BAN&&!bans.includes(BAN))BAN="";
- $("ban").innerHTML=`<option value="">전체 반</option>`+bans.map(b=>`<option value="${esc(b)}"${b===BAN?" selected":""}>${esc(b.replace("-","학년 "))}반</option>`).join("");
+const lab=b=>b.replace("-","학년 ")+"반";
+function draw(){const bans=CM?ALLB:[...new Set(ALL.map(r=>str(r.ban)))].sort();if(BAN&&!bans.includes(BAN))BAN="";
+ $("code").textContent=DEMO?"예시 화면":"수업 "+CODE+(CM&&BAN?" · "+lab(BAN):"");
+ $("ban").innerHTML=`<option value="">${CM?"우리 반 고르기":"전체 반"}</option>`+bans.map(b=>`<option value="${esc(b)}"${b===BAN?" selected":""}>${esc(b.replace("-","학년 "))}반</option>`).join("");
  $("tabs").innerHTML=TABS.map(([k,n])=>`<button data-tab="${k}" class="${k===TAB?"on":""}">${n}</button>`).join("");
  $("unhide").hidden=!HIDE.size;$("unhide").textContent=`숨긴 글 ${HIDE.size}개 되돌리기`;
- const R=ALL.filter(r=>!BAN||r.ban===BAN),P=posts(R).filter(p=>!HIDE.has(p.id));$("bd").innerHTML=V[TAB](R,P);
+ const R=ALL.filter(r=>CM||!BAN||r.ban===BAN),P=posts(R).filter(p=>!HIDE.has(p.id));$("bd").innerHTML=CM&&!BAN&&TAB!=="join"?`<div class="none">👆 위쪽에서 우리 반을 골라 주세요 — 반마다 답이 따로 모여요</div>`:V[TAB](R,P);
  if(TAB==="join"&&window.QRCode)new QRCode($("qr"),{text:stu,width:320,height:320,correctLevel:QRCode.CorrectLevel.M})}
-async function load(){if(!DEMO){try{ALL=await fetchRows(CODE);$("st").textContent=new Date().toLocaleTimeString("ko-KR",{hour:"2-digit",minute:"2-digit",second:"2-digit"})+" 기준"}catch(e){$("st").textContent="⚠️ 불러오지 못했어요";return}}
+async function load(){if(CM&&!BAN){ALL=[];sig="";return draw()}if(!DEMO){try{const w=BAN,a=await fetchRows(CM?CODE+"-"+BAN.replace("-",""):CODE);if(w!==BAN)return;ALL=a;$("st").textContent=new Date().toLocaleTimeString("ko-KR",{hour:"2-digit",minute:"2-digit",second:"2-digit"})+" 기준"}catch(e){$("st").textContent="⚠️ 불러오지 못했어요";return}}
  const s=JSON.stringify(ALL);if(s!==sig){sig=s;draw()}}
 document.addEventListener("click",e=>{const t=e.target.closest("[data-tab],[data-hide],[data-ans],#re,#unhide");if(!t)return;
  if(t.dataset.tab){TAB=t.dataset.tab;history.replaceState(null,"","#"+TAB)}else if(t.dataset.hide){HIDE.add(t.dataset.hide);ls.set(HK,JSON.stringify([...HIDE]))}else if("ans"in t.dataset)ANS=!ANS;else if(t.id==="unhide"){HIDE.clear();ls.set(HK,"[]")}else return load();
  draw();window.scrollTo(0,0)});
-$("ban").onchange=e=>{BAN=e.target.value;draw()};
-$("code").textContent=DEMO?"예시 화면":"수업 "+CODE;draw();load();if(!DEMO)setInterval(()=>document.hidden||load(),10000);
+$("ban").onchange=e=>{BAN=e.target.value;if(CM){ls.set(CK,BAN);ALL=[];sig="";draw();load()}else draw()};
+draw();load();if(!DEMO)setInterval(()=>document.hidden||load(),10000);
 })();

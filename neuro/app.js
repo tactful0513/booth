@@ -3,10 +3,13 @@
 (()=>{
 const {Q,ls,esc,arr,obj,str,SW,SWK,TYPES,TEST,SCALE,QUIZ,ADS,PRODS,M,KINDS,HOOKS,CUTS,AWARDS,done,typeOf,hookOf,rid,fetchRows,post,posts,visual}=N;
 const $=id=>document.getElementById(id),DEMO=Q.has("demo");
-if(Q.get("c"))ls.set("neuro_code",Q.get("c").trim().toUpperCase().replace(/[^A-Z0-9_-]/g,"").slice(0,12));
-const CODE=DEMO?"DEMO":(ls.get("neuro_code")||"JM1229"),K="neuro_state_"+CODE;
+if(Q.get("c"))ls.set("neuro_code",Q.get("c").trim().toUpperCase().replace(/[^A-Z0-9_-]/g,"").slice(0,16));
+// 반마다 따로 모인다: 수업코드 JM1229 + 1학년 3반 → JM1229-13 (주소가 이미 JM1229-13처럼 반까지 정하면 그대로 쓴다)
+const BASE=DEMO?"DEMO":(ls.get("neuro_code")||"JM1229"),K="neuro_state_"+BASE;let CODE=BASE;
 let S={};if(DEMO){S=JSON.parse(JSON.stringify(window.DEMO_ROWS[0]));if(Q.get("demo")==="mid")["card","plan","judge_at"].forEach(k=>delete S[k])}  // ?demo=mid: 3차시 직전 모습
 else try{S=obj(JSON.parse(ls.get(K)||"{}"))}catch(e){}
+if(!DEMO&&obj(S.plan).at)setTimeout(()=>stripSoon(),0);
+const cc=()=>{CODE=DEMO||/-\d+$/.test(BASE)||!S.ban?BASE:BASE+"-"+str(S.ban).replace("-","")};cc();
 let ROWS=DEMO?window.DEMO_ROWS.slice(1):[],FILTER="all",SORT="new",OPEN=new Set(DEMO?[window.DEMO_OPEN]:[]),timer=0,poll=0,sendT=0,QZ=null,lastC=0;
 const save=()=>DEMO||ls.set(K,JSON.stringify(S));
 const get=p=>p.split(".").reduce((a,k)=>a==null?a:a[k],S);
@@ -20,7 +23,7 @@ const ago=t=>{const s=(Date.now()-t)/1000;return s<60?"방금":s<3600?Math.floor
 
 // ---------- 시트로 보내기
 const row=()=>({"수업코드":CODE,"키":[CODE,S.ban,S.no].join("|"),"반":S.ban,"번호":S.no,"모둠":S.team+"모둠","별명":S.nick||"","유형":S.type?TYPES[S.type].n:"","퀴즈점수":S.quiz?S.quiz.score:"",
- "B급카피":obj(S.battle).at?str(S.battle.copy):"","대표카피":obj(S.card).at?hookOf(S.card):"","광고제품":obj(S.plan).at?str(S.plan.prod):"",_json:JSON.stringify(S)});
+ "B급카피":obj(S.battle).at?str(S.battle.copy):"","대표카피":obj(S.card).at?hookOf(S.card):"","광고제품":obj(S.plan).at?str(S.plan.prod):"",_json:JSON.stringify(S),...(IMG?{"캐릭터그림":IMG}:{})});
 async function send(okMsg){
  if(DEMO){toast("예시 화면이라 저장하지 않아요");return true}
  if(!S.ban||!S.no){gate();return false}
@@ -74,7 +77,7 @@ card(){return page("card",sec("① 무엇을 알릴까?","헤어 · 메이크업
 plan(){return page("plan",sec("우리 광고 제작사","",L("제작사 이름")+T("plan.co","예: 레이저 필름",15)+L("모둠원 · 역할","별명으로 적어요")+T("plan.roles","예: 감독 ○○ / 배우 ○○ / 촬영 ○○ / 카피·소품 ○○",60))
  +sec("① 제품 분석","뇌가 좋아하게 소개하려면?",L("제품명")+T("plan.prod","예: 바삭칩 / 촉촉 틴트",20)+g3([["감각 포인트","plan.sense","예: 바삭한 소리",25],["특별한 점","plan.special","예: 손에 안 묻는다",25],["타깃","plan.target","예: 쉬는 시간의 고1",25]]))
  +sec("② 뇌 스위치 고르기","최대 2개",SWC("plan.sw",2))
- +sec("③ 15초 스토리보드","3 · 7 · 5",CUTS.map((c,i)=>`<div class="cut"><h4>CUT ${i+1} · ${c[0]} <small>${c[1]}</small></h4>${C(`plan.cuts.${i}.ang`,["클로즈업","손","얼굴","전체"],4)}${T(`plan.cuts.${i}.line`,"대사 · 내레이션",40)}${T(`plan.cuts.${i}.snd`,"소리 (효과음 · BGM)",30)}</div>`).join(""))
+ +sec("③ 15초 스토리보드","3 · 7 · 5",CUTS.map((c,i)=>`<div class="cut"><h4>CUT ${i+1} · ${c[0]} <small>${c[1]}</small></h4>${C(`plan.cuts.${i}.ang`,["클로즈업","손","얼굴","전체"],4)}<div class="pad" data-pad="${i}"><canvas width="270" height="480" aria-label="CUT ${i+1} 장면 그림판"></canvas><div class="pt"><button type="button" data-pen="#16161d" class="on" style="--c:#16161d" aria-label="검정 펜"></button><button type="button" data-pen="#ed4956" style="--c:#ed4956" aria-label="빨강 펜"></button><button type="button" data-pen="#2b5ce6" style="--c:#2b5ce6" aria-label="파랑 펜"></button><button type="button" data-pen="#ff9f1c" style="--c:#ff9f1c" aria-label="주황 펜"></button><button type="button" data-pen="er" aria-label="지우개">🧽</button><button type="button" data-undo aria-label="되돌리기">↶</button><button type="button" data-clr aria-label="모두 지우기">🗑</button></div></div><p class="tip">장면을 손가락으로 그려요 — 사람은 동그라미 얼굴 + 막대 몸이면 충분해요</p>${T(`plan.cuts.${i}.line`,"대사 · 내레이션",40)}${T(`plan.cuts.${i}.snd`,"소리 (효과음 · BGM)",30)}</div>`).join(""))
  +sec("촬영 전 체크","",C("plan.chk",["사실만 말했어요 (과장 · 허위 X)","친구 얼굴 촬영에 동의받았어요"],2,"col")),`<button class="btn" data-act="post" data-k="plan">기획서 피드에 올리기</button>`)},
 judge(){return page("judge",`<p class="tip">광고를 보면서 켜진 스위치를 찾고, 장면을 콕 짚어 한 줄 평을 써요.</p>`+[1,2,3,4,5,6,7].map((n,i)=>sec(`${n}모둠${String(S.team)===String(n)?" <small>우리 모둠</small>":""}`,"",T(`judge.t.${i}.prod`,"제품",15)+SWC(`judge.t.${i}.sw`)+T(`judge.t.${i}.cm`,"한 줄 평 (예: 3초의 바삭 소리가 최고였어요)",40))).join("")
  +sec("오늘의 광고상","내가 뽑는다면",AWARDS.map(([a,d],i)=>L(a,d)+C(`judge.aw.${i}`,[1,2,3,4,5,6,7].map(n=>[String(n),n+"모둠"]),1,"abcd")).join(""))+sec("우리 모둠 광고 돌아보기","다시 만든다면 바꾸고 싶은 한 가지",A("judge.re","예: 첫 장면을 더 가까이에서 찍고 싶다",80)),
@@ -120,9 +123,32 @@ function qAns(k){const z=QZ,q=QUIZ[z.ord[z.i]];if(z.lock)return;z.lock=1;clearIn
 function qEnd(){const z=QZ,old=S.quiz,rec=!old||z.score>(+old.score||0);if(rec){S.quiz={score:z.score,ok:z.ok,combo:z.best};save();DEMO||post(row())}QZ=null;
  $("main").innerHTML=page("quiz",`<div class="qstart"><div class="big">${z.ok>=8?"🏆":z.ok>=5?"👍":"🙂"}</div><h2>${z.score}점</h2><p>${QUIZ.length}문제 중 <b>${z.ok}</b>개 정답 · 최고 <b>${z.best}</b>콤보${rec?"<br>🎉 내 최고 기록이에요! 선생님 화면 랭킹에 올라가요.":""}</p><button class="btn" data-act="qgo">다시 도전</button><a class="btn ghost" href="#home">홈으로</a></div>`)}
 
+// ---------- 스토리보드 그림판: 그림은 이 기기에만 저장하고(K+"_pad"+컷), 기획서를 올릴 때 4컷을 한 장(가로 띠)으로 합쳐 시트의 그림 열로 보낸다
+const PK=i=>K+"_pad"+i;let IMG="";
+function pads(){document.querySelectorAll("[data-pad]").forEach(w=>{const i=+w.dataset.pad,cv=w.querySelector("canvas"),x=cv.getContext("2d"),U=[];let pen="#16161d",dn=false,lx=0,ly=0;
+ const blank=()=>{x.fillStyle="#fff";x.fillRect(0,0,cv.width,cv.height)};blank();
+ const load=u=>{if(!u)return;const im=new Image();im.onload=()=>{blank();x.drawImage(im,0,0,cv.width,cv.height)};im.src=u};load(ls.get(PK(i)));
+ const keep=()=>{ls.set(PK(i),cv.toDataURL("image/png"));if(obj(S.plan).at)stripSoon()};
+ const pt=e=>{const r=cv.getBoundingClientRect();return [(e.clientX-r.left)*cv.width/r.width,(e.clientY-r.top)*cv.height/r.height]};
+ cv.onpointerdown=e=>{e.preventDefault();cv.setPointerCapture(e.pointerId);U.push(cv.toDataURL("image/png"));if(U.length>15)U.shift();dn=true;[lx,ly]=pt(e);x.beginPath();x.arc(lx,ly,(pen==="er"?14:4)/2,0,7);x.fillStyle=pen==="er"?"#fff":pen;x.fill()};
+ cv.onpointermove=e=>{if(!dn)return;const[nx,ny]=pt(e);x.strokeStyle=pen==="er"?"#fff":pen;x.lineWidth=pen==="er"?14:4;x.lineCap=x.lineJoin="round";x.beginPath();x.moveTo(lx,ly);x.lineTo(nx,ny);x.stroke();lx=nx;ly=ny};
+ cv.onpointerup=cv.onpointercancel=()=>{if(dn){dn=false;keep()}};
+ w.querySelector(".pt").onclick=e=>{const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.pen){pen=b.dataset.pen;w.querySelectorAll("[data-pen]").forEach(z=>z.classList.toggle("on",z===b))}
+  else if("undo"in b.dataset){const u=U.pop();if(u){load(u);setTimeout(keep,50)}}
+  else if("clr"in b.dataset&&confirm(`CUT ${i+1} 그림을 모두 지울까요?`)){U.push(cv.toDataURL("image/png"));blank();keep()}}})}
+// 4컷을 가로 띠 한 장으로 — 시트 칸 하나에 들어가게 45,000자 아래로 줄인다
+function strip(){const us=[0,1,2,3].map(i=>ls.get(PK(i)));if(!us.some(Boolean))return Promise.resolve("");
+ return Promise.all(us.map(u=>new Promise(ok=>{if(!u)return ok(null);const im=new Image();im.onload=()=>ok(im);im.onerror=()=>ok(null);im.src=u}))).then(ims=>{
+  for(const sc of [1,.8,.65,.5]){const w=Math.round(180*sc),h=Math.round(320*sc),g=6,c=document.createElement("canvas");c.width=4*w+5*g;c.height=h+2*g;const x=c.getContext("2d");x.fillStyle="#eef0f5";x.fillRect(0,0,c.width,c.height);
+   ims.forEach((im,i)=>{const X=g+i*(w+g);x.fillStyle="#fff";x.fillRect(X,g,w,h);if(im)x.drawImage(im,X,g,w,h);x.fillStyle="#ee2a7b";x.font=`bold ${Math.round(15*sc)}px sans-serif`;x.fillText("CUT "+(i+1),X+6,g+Math.round(18*sc))});
+   for(const q of [.75,.6,.45]){const u=c.toDataURL("image/jpeg",q);if(u.length<45000)return u}}
+  return ""})}
+let stT=0;const stripSoon=()=>{clearTimeout(stT);stT=setTimeout(()=>strip().then(u=>{Object.defineProperty(S,"_img",{value:u,enumerable:false,writable:true,configurable:true})}),400)};
+
 // ---------- 화면 이동
 const cur=()=>{const h=location.hash.slice(1);return h==="feed"||h==="me"?h:h.startsWith("m-")&&M.some(m=>m.k===h.slice(2))?h.slice(2):"home"};
-function show(){const v=cur(),tab=v==="home"||v==="feed"||v==="me";document.body.classList.toggle("inm",!tab);$("main").innerHTML=V[v]();
+function show(){const v=cur(),tab=v==="home"||v==="feed"||v==="me";document.body.classList.toggle("inm",!tab);$("main").innerHTML=V[v]();if(v==="plan")pads();
  document.querySelectorAll("#tab a").forEach(a=>a.classList.toggle("on",a.dataset.t===v))}
 function route(){clearInterval(timer);clearTimeout(timer);clearInterval(poll);QZ=null;show();window.scrollTo(0,0);
  const v=cur();if((v==="feed"||v==="me")&&!DEMO){reload(true);if(v==="feed")poll=setInterval(()=>document.hidden||reload(true),15000)}}
@@ -137,7 +163,7 @@ function gate(){const[g,b]=str(S.ban).split("-"),G=$("gate");let av=S.av||AVS[Ma
  G.onclick=e=>{const a=e.target.closest("[data-av]");if(a){av=a.dataset.av;G.querySelectorAll("[data-av]").forEach(x=>x.classList.toggle("on",x===a))}};
  $("g_ok").onclick=()=>{const bn=parseInt($("g_b").value),n=parseInt($("g_n").value),nk=$("g_k").value.trim();
   if(!(bn>0)||!(n>0))return toast("반과 번호를 숫자로 적어 주세요");if(!nk)return toast("별명을 적어 주세요");if(BAD.test(nk))return toast("별명을 다시 지어 주세요 🙏");
-  S.app="neuro";S.ban=$("g_g").value+"-"+bn;S.no=n;S.team=$("g_t").value;S.nick=nk;S.av=av;save();G.classList.remove("on");show();if(!DEMO)post(row())}}
+  S.app="neuro";S.ban=$("g_g").value+"-"+bn;S.no=n;S.team=$("g_t").value;S.nick=nk;S.av=av;save();const old=CODE;cc();if(CODE!==old)ROWS=[];G.classList.remove("on");show();if(!DEMO){post(row());reload(true)}}}
 
 // ---------- 누르기·입력
 document.addEventListener("input",e=>{const f=e.target.dataset.f;if(f)set(f,e.target.value)});
@@ -172,7 +198,7 @@ document.addEventListener("click",async e=>{const t=e.target;
   if(k==="card"&&(!str(x.item).trim()||!hookOf(x).trim()))return toast("아이템과 후킹 카피를 하나 이상 써 주세요");
   if(k==="plan"&&(!str(x.prod).trim()||!str(obj(arr(x.cuts)[0]).line).trim()))return toast("제품명과 CUT 1 대사를 써 주세요");
   if(BAD.test(JSON.stringify(k==="hunt"?S.hunt:x)))return toast("고운 말로 다시 써 주세요 🙏");
-  if(k==="hunt")S.hunt_at=S.hunt_at||Date.now();else set(k+".at",x.at||Date.now());save();b.disabled=true;const ok=await send("🎉 피드에 올렸어요");b.disabled=false;if(ok){FILTER=k;location.hash="#feed"}return}});
+  if(k==="hunt")S.hunt_at=S.hunt_at||Date.now();else set(k+".at",x.at||Date.now());save();b.disabled=true;if(k==="plan"){IMG=await strip();Object.defineProperty(S,"_img",{value:IMG,enumerable:false,writable:true,configurable:true})}const ok=await send("🎉 피드에 올렸어요");IMG="";b.disabled=false;if(ok){FILTER=k;location.hash="#feed"}return}});
 document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.closest(".ci")){const art=e.target.closest(".post");addc(art.dataset.id,e.target.value)}});
 
 document.body.innerHTML=`<div id="app"><main id="main"></main><nav id="tab">${[["home","홈","M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"],["feed","피드","M12 21s-8-5.2-8-11.2A4.8 4.8 0 0 1 12 6.6a4.8 4.8 0 0 1 8 3.2C20 15.8 12 21 12 21z"],["me","프로필","M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9zm-8 9a8 8 0 0 1 16 0z"]].map(([k,n,d])=>`<a href="#${k}" data-t="${k}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg><small>${n}</small></a>`).join("")}</nav></div><div id="toast" role="status"></div><div id="gate"></div>`;

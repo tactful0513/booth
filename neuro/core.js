@@ -39,7 +39,8 @@ const typeOf=a=>{const sc=SW.map(s=>TEST.reduce((x,q,i)=>x+(q[1]===s.k?+arr(a)[i
 const hookOf=c=>str(obj(c)[obj(c).pick||"c1"])||str(obj(c).c1)||str(obj(c).c2)||str(obj(c).c3);
 
 // 시트 줄 → 학생 기록(깨진 줄, 같은 코드를 쓰는 다른 활동지의 줄은 버린다)
-const parse=rows=>arr(rows).map(r=>{try{const j=JSON.parse(r.json);return j&&j.app==="neuro"&&j.ban&&j.no?j:null}catch(e){return null}}).filter(Boolean);
+const okImg=u=>typeof u==="string"&&/^data:image\/(jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(u)?u:"";  // 시트에서 온 그림은 이 형식만 화면에 넣는다
+const parse=rows=>arr(rows).map(r=>{try{const j=JSON.parse(r.json);if(!(j&&j.app==="neuro"&&j.ban&&j.no))return null;if(okImg(r.img))Object.defineProperty(j,"_img",{value:r.img,enumerable:false,writable:true});return j}catch(e){return null}}).filter(Boolean);
 const rid=r=>r.ban+":"+r.no;
 async function fetchRows(code){const j=await(await fetch(API+"?code="+encodeURIComponent(code))).json();if(!j.ok)throw new Error("load");return parse(j.rows)}
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
@@ -61,5 +62,5 @@ function visual(p){const r=p.r;
  if(p.k==="battle"){const b=r.battle,pr=PRODS[+b.prod]||PRODS[0];return `<div class="vz vb" style="--g:${pr[3]}"><div class="em">${pr[0]}</div><small>${esc(pr[1])}</small><blockquote>“${esc(str(b.copy))}”</blockquote>${b.scene?`<p>🎬 ${esc(str(b.scene))}</p>`:""}<div class="sws">${chips(b.sw)}</div></div>`}
  if(p.k==="card"){const c=r.card;return `<div class="vz vc"><span class="tagc">1장 · 표지</span><blockquote>${esc(hookOf(c))}</blockquote><p>${esc(str(c.item))}${c.worry?` · “${esc(str(c.worry))}”`:""}</p><div class="dots">${["col1","col2","col3"].map(k=>c[k]?`<i>${esc(str(c[k]))}</i>`:"").join("")}</div></div>`}
  if(p.k==="hunt")return `<div class="vz vh">${arr(r.hunt).map((h,i)=>h&&(arr(h.sw).length||h.t)?`<div><b>${ADS[i]||""}</b><div class="sws">${chips(h.sw)}</div>${h.t?`<p>“${esc(str(h.t))}”</p>`:""}</div>`:"").join("")}</div>`;
- const pl=r.plan;return `<div class="vz vp"><small>🎬 ${esc(str(pl.co)||"우리 제작사")}</small><h4>${esc(str(pl.prod))}</h4><div class="sws">${chips(pl.sw)}</div><ol>${CUTS.map((c,i)=>{const x=obj(arr(pl.cuts)[i]);return `<li><b>${c[0]} ${c[1]}</b><span>${esc(str(x.line))||"—"}</span></li>`}).join("")}</ol></div>`}
+ const pl=r.plan;return `<div class="vz vp"><small>🎬 ${esc(str(pl.co)||"우리 제작사")}</small><h4>${esc(str(pl.prod))}</h4><div class="sws">${chips(pl.sw)}</div>${okImg(r._img)?`<img class="sb" src="${r._img}" alt="4컷 스토리보드">`:""}<ol>${CUTS.map((c,i)=>{const x=obj(arr(pl.cuts)[i]);return `<li><b>${c[0]} ${c[1]}</b><span>${esc(str(x.line))||"—"}</span></li>`}).join("")}</ol></div>`}
 return {API,Q,ls,esc,arr,obj,str,SW,SWK,TYPES,TEST,SCALE,QUIZ,ADS,PRODS,M,KINDS,HOOKS,CUTS,AWARDS,done,typeOf,hookOf,parse,rid,fetchRows,post,posts,chips,visual}})();
