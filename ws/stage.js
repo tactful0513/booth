@@ -6,7 +6,7 @@ const W=window.WS,E=window.ER,{esc,okImg}=E,$=id=>document.getElementById(id),Q=
 const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
 const API="https://script.google.com/macros/s/AKfycbxyReqZUc3o6bZoR0HqrM5BaeHFM8tyLjgIRcJSzu1ym12ITjPUBRYZzrvZ74H0n75w/exec";
 const CODE=(Q.get("code")||Q.get("c")||W.code).trim(),HK=W.app+"_hide_"+CODE,BASE=CODE.split("-")[0];
-let CUT=0;   // 리셋 시각: 시트의 표식 줄(키 = 수업코드|__reset)이 가진 시각보다 먼저 온 기록은 보이지 않는다
+let CUT=0,SEQ=0;   // 리셋 시각: 시트의 표식 줄(키 = 수업코드|__reset)이 가진 시각보다 먼저 온 기록은 보이지 않는다
 let ROWS=[],IMG={},BAN="",V=0,HIDE=new Set(JSON.parse(ls.get(HK)||"[]")),CUR=-1,LIST=[];
 const idk=r=>r.ban+"|"+r.no,im=r=>IMG[idk(r)]||{},avg=a=>a.length?Math.round(a.reduce((x,y)=>x+y,0)/a.length):0;
 const idn=r=>`<span class="idn">${esc(r.ban)}반 ${esc(r.no)}번</span>`,nm=r=>r.nick?esc(r.nick):idn(r);
@@ -55,7 +55,7 @@ $("fs").onclick=full;$("re").onclick=()=>load();$("ban").onchange=e=>{BAN=e.targ
 const stu=location.href.replace(/board\.html.*$/,"")+"?c="+encodeURIComponent(CODE);
 $("qrb").onclick=()=>{$("qr").innerHTML="";if(window.QRCode)new QRCode($("qr"),{text:stu,width:420,height:420});$("qu").textContent=stu.replace(/^https?:\/\//,"");$("mq").classList.add("on")};$("mq").onclick=()=>$("mq").classList.remove("on");
 // 리셋(기록은 시트에 남고 화면에서만 비운다) · 반 코드(수업코드-반 코드로 따로 모으기)
-const mark=async on=>{$("upd").textContent="저장 중… (10초쯤 걸려요)";try{const j=await(await fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({"수업코드":CODE,"키":CODE+"|__reset","_json":JSON.stringify({reset:on?1:0})})})).json();if(!j.ok)throw 0}catch(e){return alert("저장하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.")}
+let SAVING=0;const mark=async on=>{if(SAVING)return;SAVING=1;$("upd").textContent="저장 중… (10초쯤 걸려요)";let ok=0;for(let i=0;i<2&&!ok;i++)try{const j=await(await fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({"수업코드":CODE,"키":CODE+"|__reset","_json":JSON.stringify({reset:on?1:0})})})).json();ok=j.ok}catch(e){}SAVING=0;if(!ok){alert("저장하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.");return load()}
  if(on){HIDE.clear();ls.set(HK,"[]");if(app.reset)app.reset()}await load()};
 if(DEMO)["rm","rs"].forEach(k=>$(k).style.display="none");
 $("rs").onclick=()=>{const N=ROWS.length;if(confirm(`지금까지 모인 기록 ${N}건을 선생님 화면에서 비울까요?\n\n· 수업 ${CODE}의 모든 선생님 화면에서 함께 비워져요.\n· 지금부터 학생이 새로 보내는 답만 보여요.\n· 「리셋 취소」를 누르면 되돌릴 수 있어요.`))mark(1)};
@@ -67,7 +67,7 @@ document.onkeydown=e=>{const on=$("stage").classList.contains("on");if(e.key==="
 
 async function load(){
  if(DEMO){const d=window.DEMO_DATA(E);ROWS=d.rows;IMG=d.img;return render()}
- try{const j=await(await fetch(API+"?code="+encodeURIComponent(CODE)+"&t="+Date.now())).json(),R=[],G={};
+ try{const my=++SEQ,j=await(await fetch(API+"?code="+encodeURIComponent(CODE)+"&t="+Date.now())).json(),R=[],G={};if(my!==SEQ)return;
   let cut=0;(j.rows||[]).forEach(x=>{try{const o=JSON.parse(x.json);if(o&&"reset"in o&&!o.ban)cut=o.reset?+new Date(x.at)||0:0}catch(e){}});CUT=cut;
   (j.rows||[]).forEach(x=>{let o;try{o=JSON.parse(x.json)}catch(e){return}if(!o||!o.ban||!o.no)return;if(cut&&!(+new Date(x.at)>cut))return;if(app.parse)app.parse(o);if(o.img){const u=okImg(x.img);if(u)(G[idk(o)]=G[idk(o)]||{})[o.img]=u}else R.push({...o,at:x.at})});
   ROWS=R;IMG=G;$("upd").textContent="업데이트 "+new Date().toLocaleTimeString("ko-KR",{hour:"2-digit",minute:"2-digit"});if(!$("stage").classList.contains("on"))render()}

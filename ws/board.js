@@ -3,7 +3,7 @@
 const W=window.WS,B=W.board,$=id=>document.getElementById(id),Q=new URLSearchParams(location.search),DEMO=Q.has("demo");
 const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
 let API=ls.get(W.app+"b_api")||W.api||"https://script.google.com/macros/s/AKfycbxyReqZUc3o6bZoR0HqrM5BaeHFM8tyLjgIRcJSzu1ym12ITjPUBRYZzrvZ74H0n75w/exec";
-let CODE=Q.get("code")||ls.get(W.app+"b_code")||W.code,ROWS=[],BAN="전체",VIEW=0,L=[],CUT=0;   // CUT: 리셋 시각(시트의 표식 줄, 키 = 수업코드|__reset)
+let CODE=Q.get("code")||ls.get(W.app+"b_code")||W.code,ROWS=[],BAN="전체",VIEW=0,L=[],CUT=0,SEQ=0;   // CUT: 리셋 시각(시트의 표식 줄, 키 = 수업코드|__reset)
 const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
 const IT={};W.steps.forEach(s=>s.items.forEach(it=>{if(it.id)IT[it.id]=it}));
 // 답안 한 칸을 글로: 위젯 종류에 맞춰 풀어 쓴다
@@ -30,7 +30,7 @@ document.body.innerHTML=`<div class="bar"><h1>${W.title}</h1><span class="pill" 
 const studentURL=()=>location.href.replace(/board\.html.*$/,"").replace(/[?#].*$/,"")+(CODE===W.code?"":"index.html?c="+encodeURIComponent(CODE));
 async function load(){
  if(DEMO){ROWS=(B.demo||[]).map(x=>({...x,at:new Date()}));return render()}
- try{const r=await fetch(API+"?code="+encodeURIComponent(CODE)+"&t="+Date.now()),j=await r.json();
+ try{const my=++SEQ,r=await fetch(API+"?code="+encodeURIComponent(CODE)+"&t="+Date.now()),j=await r.json();if(my!==SEQ)return;
   const all=(j.rows||[]).map(x=>{let o={};try{o=JSON.parse(x.json)||{}}catch(e){}o.at=x.at;return o});let cut=0;all.forEach(o=>{if("reset"in o&&!o.ban)cut=o.reset?+new Date(o.at)||0:0});CUT=cut;
   ROWS=all.filter(o=>o.ban&&o.no&&(!cut||+new Date(o.at)>cut));$("bRu").style.display=cut?"":"none";
   $("upd").textContent="업데이트 "+new Date().toLocaleTimeString("ko-KR",{hour:"2-digit",minute:"2-digit"});render()}
@@ -63,7 +63,7 @@ $("bQR").onclick=()=>{$("qrBox").innerHTML="";new QRCode($("qrBox"),{text:studen
 $("bSet").onclick=()=>{$("iCode").value=CODE;$("iApi").value=API;$("mSet").classList.add("on")};
 $("sOk").onclick=()=>{const c=$("iCode").value.trim(),a=$("iApi").value.trim();if(!c||!a)return alert("두 칸을 모두 적어 주세요.");CODE=c;API=a;ls.set(W.app+"b_code",c);ls.set(W.app+"b_api",a);$("mSet").classList.remove("on");load()};
 // 리셋(기록은 시트에 남고 화면에서만 비운다) · 반 코드(수업코드-반 코드로 따로 모으기)
-const mark=async on=>{$("upd").textContent="저장 중… (10초쯤 걸려요)";try{const j=await(await fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({"수업코드":CODE,"키":CODE+"|__reset","_json":JSON.stringify({reset:on?1:0})})})).json();if(!j.ok)throw 0}catch(e){return alert("저장하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.")}await load()};
+let SAVING=0;const mark=async on=>{if(SAVING)return;SAVING=1;$("upd").textContent="저장 중… (10초쯤 걸려요)";let ok=0;for(let i=0;i<2&&!ok;i++)try{const j=await(await fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({"수업코드":CODE,"키":CODE+"|__reset","_json":JSON.stringify({reset:on?1:0})})})).json();ok=j.ok}catch(e){}SAVING=0;if(!ok){alert("저장하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.");return load()}await load()};
 if(DEMO)["bRm","bRs"].forEach(k=>$(k).style.display="none");
 $("bRs").onclick=()=>{const N=ROWS.length;if(confirm(`지금까지 모인 기록 ${N}건을 선생님 화면에서 비울까요?\n\n· 수업 ${CODE}의 모든 선생님 화면에서 함께 비워져요.\n· 지금부터 학생이 새로 보내는 답만 보여요.\n· 「리셋 취소」를 누르면 되돌릴 수 있어요.`))mark(1)};
 $("bRu").onclick=()=>{if(confirm("리셋을 취소하고, 리셋 전에 모인 기록을 다시 보일까요?"))mark(0)};
