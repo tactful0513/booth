@@ -21,7 +21,7 @@ const CR=[{k:"yr",e:"🏭",n:"한 해 배출량",u:"%",d:{"중국":31.8,"미국"
  {k:"cum",e:"🕰️",n:"누적 배출량",u:"%",d:{"미국":23.3,"중국":15.8,"인도":3.7,"대한민국":1.1,"사우디아라비아":1.0}}];
 const ROLE=[{v:"수석대표",e:"🎤",t:"수석대표",s:"연설과 표결",c:"#D9472B"},{v:"협상 담당",e:"🤝",t:"협상 담당",s:"돌아다니며 협상",c:"#2E9E5B"},{v:"서기",e:"✍️",t:"서기",s:"조사·기록·결의안",c:"#1F6FD6"}];
 let code="";try{code=new URLSearchParams(location.search).get("c")||localStorage.getItem("un_code")||""}catch(e){}
-const FORM={UN1223:"https://docs.google.com/forms/d/e/1FAIpQLSeX4f7-u09T3AVnYxcu9ODpMMqpPovXKAe6TUQIb8ggUdHBow/viewform"}[code];   // 수업별 만족도 조사(없으면 버튼이 안 나온다)
+const FORM={UN1223:"https://docs.google.com/forms/d/e/1FAIpQLSeX4f7-u09T3AVnYxcu9ODpMMqpPovXKAe6TUQIb8ggUdHBow/viewform"}[code.split("-")[0]];   // 수업별 만족도 조사(없으면 버튼이 안 나온다)
 const flags=N.map(n=>({v:n.n,img:`f/${n.id}.png`,t:n.n.replace("사우디아라비아","사우디"),c:n.c}));
 const who=r=>`<div class="rl"><b>${r}</b>의 답이 교실 화면에 올라가요. 나머지는 함께 의논하고, 자기 화면에도 적어 두면 좋아요.</div>`;
 window.WS={app:"un",stamp:"외교관 도장",form:FORM,code:"UN",N,ART,OPT,CR,ROLE,TYPES:[],TAGS:[],

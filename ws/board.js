@@ -3,7 +3,7 @@
 const W=window.WS,B=W.board,$=id=>document.getElementById(id),Q=new URLSearchParams(location.search),DEMO=Q.has("demo");
 const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
 let API=ls.get(W.app+"b_api")||W.api||"https://script.google.com/macros/s/AKfycbxyReqZUc3o6bZoR0HqrM5BaeHFM8tyLjgIRcJSzu1ym12ITjPUBRYZzrvZ74H0n75w/exec";
-let CODE=Q.get("code")||ls.get(W.app+"b_code")||W.code,ROWS=[],BAN="전체",VIEW=0,L=[];
+let CODE=Q.get("code")||ls.get(W.app+"b_code")||W.code,ROWS=[],BAN="전체",VIEW=0,L=[],CUT=0;   // CUT: 리셋 시각(시트의 표식 줄, 키 = 수업코드|__reset)
 const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
 const IT={};W.steps.forEach(s=>s.items.forEach(it=>{if(it.id)IT[it.id]=it}));
 // 답안 한 칸을 글로: 위젯 종류에 맞춰 풀어 쓴다
@@ -19,7 +19,7 @@ const lbl=id=>(B.labels||{})[id]||(IT[id]||{}).label||id,idn=r=>`<span class="id
 document.title="선생님 화면 — "+W.title.replace(/^\S+\s/,"");
 document.body.className="board";
 document.body.innerHTML=`<div class="bar"><h1>${W.title}</h1><span class="pill" id="code"></span><span class="pill" id="cnt"></span><span class="pill" id="upd"></span><span class="sp"></span>
-<button id="bAn">번호 가리기</button><button id="bQR">학생 QR</button><button id="bRe">새로고침</button><button id="bSet">설정</button></div>
+<button id="bRm">🏫 반 코드</button><button id="bRs">🧹 리셋</button><button id="bRu" style="display:none">↩ 리셋 취소</button><button id="bAn">번호 가리기</button><button id="bQR">학생 QR</button><button id="bRe">새로고침</button><button id="bSet">설정</button></div>
 <div class="tabs"><span id="tabs" style="display:contents"></span><i></i><span id="views" style="display:contents"></span></div>
 <div class="wrap"><div class="side">${B.ranks.map((k,i)=>`<div class="card"><h3>${k.t}</h3><div class="rank" id="rk${i}"></div></div>`).join("")}
 <div class="card"><p class="tip" style="margin:0">카드를 누르면 한 학생의 답안 전체를 크게 볼 수 있어요. 15초마다 자동으로 새로 불러와요.</p></div></div><div><div class="grid" id="grid"></div></div></div>
@@ -31,7 +31,8 @@ const studentURL=()=>location.href.replace(/board\.html.*$/,"").replace(/[?#].*$
 async function load(){
  if(DEMO){ROWS=(B.demo||[]).map(x=>({...x,at:new Date()}));return render()}
  try{const r=await fetch(API+"?code="+encodeURIComponent(CODE)+"&t="+Date.now()),j=await r.json();
-  ROWS=(j.rows||[]).map(x=>{let o={};try{o=JSON.parse(x.json)}catch(e){}o.at=x.at;return o}).filter(o=>o.ban&&o.no);
+  const all=(j.rows||[]).map(x=>{let o={};try{o=JSON.parse(x.json)||{}}catch(e){}o.at=x.at;return o});let cut=0;all.forEach(o=>{if("reset"in o&&!o.ban)cut=o.reset?+new Date(o.at)||0:0});CUT=cut;
+  ROWS=all.filter(o=>o.ban&&o.no&&(!cut||+new Date(o.at)>cut));$("bRu").style.display=cut?"":"none";
   $("upd").textContent="업데이트 "+new Date().toLocaleTimeString("ko-KR",{hour:"2-digit",minute:"2-digit"});render()}
  catch(e){$("upd").textContent="불러오기 실패 — 인터넷/설정 확인"}}
 function rank(el,arr){const m={};arr.flat().forEach(v=>v&&(m[v]=(m[v]||0)+1));const top=Object.entries(m).sort((a,b)=>b[1]-a[1]).slice(0,7),mx=top[0]?top[0][1]:1;
@@ -61,5 +62,12 @@ $("bAn").onclick=()=>{$("bAn").textContent=document.body.classList.toggle("anon"
 $("bQR").onclick=()=>{$("qrBox").innerHTML="";new QRCode($("qrBox"),{text:studentURL(),width:280,height:280});$("qrUrl").textContent=studentURL();$("mQR").classList.add("on")};
 $("bSet").onclick=()=>{$("iCode").value=CODE;$("iApi").value=API;$("mSet").classList.add("on")};
 $("sOk").onclick=()=>{const c=$("iCode").value.trim(),a=$("iApi").value.trim();if(!c||!a)return alert("두 칸을 모두 적어 주세요.");CODE=c;API=a;ls.set(W.app+"b_code",c);ls.set(W.app+"b_api",a);$("mSet").classList.remove("on");load()};
+// 리셋(기록은 시트에 남고 화면에서만 비운다) · 반 코드(수업코드-반 코드로 따로 모으기)
+const mark=async on=>{try{const j=await(await fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({"수업코드":CODE,"키":CODE+"|__reset","_json":JSON.stringify({reset:on?1:0})})})).json();if(!j.ok)throw 0}catch(e){return alert("저장하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.")}await load()};
+if(DEMO)["bRm","bRs"].forEach(k=>$(k).style.display="none");
+$("bRs").onclick=()=>{const N=ROWS.length;if(confirm(`지금까지 모인 기록 ${N}건을 선생님 화면에서 비울까요?\n\n· 수업 ${CODE}의 모든 선생님 화면에서 함께 비워져요.\n· 지금부터 학생이 새로 보내는 답만 보여요.\n· 「리셋 취소」를 누르면 되돌릴 수 있어요.`))mark(1)};
+$("bRu").onclick=()=>{if(confirm("리셋을 취소하고, 리셋 전에 모인 기록을 다시 보일까요?"))mark(0)};
+$("bRm").onclick=()=>{const B0=CODE.split("-")[0],v=prompt("반 코드를 적어 주세요 (예: 1, 2, A)\n\n· 반 코드마다 기록이 따로 모여요.\n· 정한 뒤에는 학생들이 이 화면의 「학생 QR」로 들어와야 해요.\n· 비우고 확인을 누르면 반 구분 없이 모아요.",CODE.slice(B0.length+1));if(v==null)return;const r=v.replace(/[^0-9A-Za-z가-힣]/g,"").replace(/반$/,"").slice(0,8);CODE=B0+(r?"-"+r:"");ls.set(W.app+"b_code",CODE);
+ Q.set("code",CODE);history.replaceState(null,"",location.pathname+"?"+Q);ROWS=[];render();load();$("bQR").click()};
 load();if(!DEMO)setInterval(load,15000);
 })();

@@ -73,5 +73,5 @@ const click=(s,on,b)=>{if("t45"in s){t45(b);return false}if(on||busy)return fals
  else if(x==="clr"){if(!confirm("결의안 번호와 직접 누른 표를 지울까요? (학생이 보낸 표는 남아요)"))return false;OV={};LOCK=[];OPEN={};RN=0;CON=false;if(!DEMO){put("ov",OV);put("lock",LOCK)}}
  return true};
 const tab=()=>{const t=location.hash==="#7";if(t!==VT){VT=t;if(t)setTimeout(render)}};addEventListener("hashchange",tab);tab();   // 표결 탭을 실제로 열었을 때만 번호를 고정한다
-return {views,click,speed:()=>busy?170:700,key:(e,on)=>{if(on&&/^t$/i.test(e.key)){const b=document.querySelector("#sc [data-t45]");if(b)t45(b)}},
+return {views,click,reset:()=>{OV={};LOCK=[];OPEN={};DONE={};RN=0;CON=false;ORD=null;put("ov",OV);put("lock",LOCK);put("ord",ORD)},speed:()=>busy?170:700,key:(e,on)=>{if(on&&/^t$/i.test(e.key)){const b=document.querySelector("#sc [data-t45]");if(b)t45(b)}},
  parse:o=>{o.deals=(Array.isArray(o.deals)?o.deals:[]).filter(Array.isArray);o.spons=(Array.isArray(o.spons)?o.spons:[]).filter(n=>E.NB(n));if(!o.hear||typeof o.hear!=="object")o.hear={};if(!E.NB(o.nat))o.nat="";if(!full(o.reso))o.reso=null}}});

@@ -25,7 +25,7 @@ const RELAY=[["사고 현장·구급차","🚑","1급 응급구조사","현장 �
  ["수술실·중환자실","🫀","외상외과·마취통증의학과 의사","응급 수술, 수술 뒤 24시간 집중 관찰"],["병동·퇴원","🏠","약사 · 물리치료사 · 의료사회복지사","약 조제와 복약 지도, 재활, 치료비·복귀 상담"]];
 const color=(id,label)=>({t:"pick",id,label,opts:TAGS,n:4,cls:"tagp"});
 let code="";try{code=new URLSearchParams(location.search).get("c")||localStorage.getItem("er_code")||""}catch(e){}
-const FORM={TR1223:"https://docs.google.com/forms/d/e/1FAIpQLSeaulawjOE-tJv_HCtqzk393OVxrjUSIRtEpc8OoRBYLOLTng/viewform"}[code];   // 수업별 만족도 조사(없으면 버튼이 안 나온다)
+const FORM={TR1223:"https://docs.google.com/forms/d/e/1FAIpQLSeaulawjOE-tJv_HCtqzk393OVxrjUSIRtEpc8OoRBYLOLTng/viewform"}[code.split("-")[0]];   // 수업별 만족도 조사(없으면 버튼이 안 나온다)
 window.WS={app:"er",form:FORM,code:"TRIAGE",team:true,teams:8,TYPES,TAGS,PT,DIL,ETH,RELAY,
 title:"🚑 응급 의료팀 출동 일지",sub:"1분 안에 결정하라, 누구를 먼저 살릴까? — 트리아지로 배우는 응급의학",foot:"바로교육연구소 · 응급의학 진로 수업",
 steps:[
