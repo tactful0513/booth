@@ -60,3 +60,4 @@ textarea{font-size:19px;line-height:1.6;resize:vertical;background:#fff}.wd{disp
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition:none!important}.tb i{animation-duration:inherit!important}}
 /* 마지막 줄에 한 낱말만 남지 않게 */
 .in p,.in h2,.in small,.mc b,.mc small,.hae p,.ans span,.rv span{text-wrap:balance}
+.still .in{animation:none}

@@ -139,7 +139,8 @@ V.wrap=()=>{const n=M.filter(m=>done(S,m.k)).length;if(n<5)return `<section clas
  <div class="box"><h3>🗓️ 2주 도장판</h3><p>오늘부터 2주. 루틴을 한 날을 눌러요. 수업이 끝나도 같은 주소로 들어오면 남아 있어요.</p><div class="sp">${Array.from({length:14},(_,i)=>{const k=key(day(i));return `<button data-a="sp" data-v="${k}" class="${sp[k]?"on":""}" aria-pressed="${!!sp[k]}"><small>${k}</small>${sp[k]?"💜":"○"}</button>`}).join("")}</div></div></div></section>`};
 
 // ---------- 그리기
-function render(){let h=location.hash.slice(1)||"home";if(!S.ban||!S.no)h="gate";if(!V[h])h="home";document.body.className="v-"+h;app.innerHTML=V[h]();
+let LAST="";   // 같은 화면을 다시 그릴 때는 등장 효과를 되풀이하지 않는다
+function render(){let h=location.hash.slice(1)||"home";if(!S.ban||!S.no)h="gate";if(!V[h])h="home";document.body.className="v-"+h+(h===LAST?" still":"");LAST=h;app.innerHTML=V[h]();
  if(h==="warm"&&G&&G.i>=0&&G.r==null)swipe($("sw"));if(h==="dump"&&G){const e=$("dw");if(e)e.focus()}
  if(h==="wrap"&&$("cvi")){const f=()=>{const im=$("cvi");if(im)im.src=draw(document.createElement("canvas")).toDataURL("image/png")};document.fonts&&document.fonts.load?document.fonts.load("800 40px Pretendard").then(f,f):f()}}
 function swipe(el){let x0=null,dx=0;el.onpointerdown=e=>{x0=e.clientX;el.setPointerCapture(e.pointerId);el.style.transition="none"};el.onpointermove=e=>{if(x0==null)return;dx=e.clientX-x0;el.style.transform=`translateX(${dx}px) rotate(${dx/18}deg)`;el.dataset.d=dx>60?"O":dx<-60?"X":""};
