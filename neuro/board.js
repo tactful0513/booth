@@ -1,6 +1,6 @@
 // 뉴로그램 선생님 화면 — board.html?code=수업코드 · ?demo(예시) · #탭이름. 10초마다 새로 읽는다.
 (()=>{
-const {Q,ls,esc,arr,obj,str,SW,SWK,TYPES,ADS,M,AWARDS,done,rid,fetchRows,posts,visual}=N;
+const {Q,ls,esc,arr,obj,str,SW,SWK,TYPES,ADS,M,AWARDS,done,rid,fetchRows,post,posts,visual}=N;
 const $=id=>document.getElementById(id),DEMO=Q.has("demo"),CODE=DEMO?"DEMO":(Q.get("code")||Q.get("c")||"JM1229").trim().toUpperCase().replace(/[^A-Z0-9_-]/g,"").slice(0,20);
 // 학생 화면은 반마다 따로 모인다(JM1229 → 1학년 3반은 JM1229-13). 주소에 반이 없으면 위쪽에서 반을 골라 그 반만 읽는다
 const CM=!DEMO&&!/-\d+$/.test(CODE),CK="neuro_board_cls_"+CODE,ALLB=[1,2,3].flatMap(g=>Array.from({length:15},(_,i)=>g+"-"+(i+1)));
@@ -62,11 +62,29 @@ function draw(){const bans=CM?ALLB:[...new Set(ALL.map(r=>str(r.ban)))].sort();i
  $("unhide").hidden=!HIDE.size;$("unhide").textContent=`숨긴 글 ${HIDE.size}개 되돌리기`;
  const R=ALL.filter(r=>CM||!BAN||r.ban===BAN),P=posts(R).filter(p=>!HIDE.has(p.id));$("bd").innerHTML=CM&&!BAN&&TAB!=="join"?`<div class="none">👆 위쪽에서 우리 반을 골라 주세요 — 반마다 답이 따로 모여요</div>`:V[TAB](R,P);
  if(TAB==="join"&&window.QRCode)new QRCode($("qr"),{text:stu,width:320,height:320,correctLevel:QRCode.CorrectLevel.M})}
-async function load(){if(CM&&!BAN){ALL=[];sig="";return draw()}if(!DEMO){try{const w=BAN,a=await fetchRows(CM?CODE+"-"+BAN.replace("-",""):CODE);if(w!==BAN)return;ALL=a;$("st").textContent=new Date().toLocaleTimeString("ko-KR",{hour:"2-digit",minute:"2-digit",second:"2-digit"})+" 기준"}catch(e){$("st").textContent="⚠️ 불러오지 못했어요";return}}
- const s=JSON.stringify(ALL);if(s!==sig){sig=s;draw()}}
-document.addEventListener("click",e=>{const t=e.target.closest("[data-tab],[data-hide],[data-ans],#re,#unhide");if(!t)return;
- if(t.dataset.tab){TAB=t.dataset.tab;history.replaceState(null,"","#"+TAB)}else if(t.dataset.hide){HIDE.add(t.dataset.hide);ls.set(HK,JSON.stringify([...HIDE]))}else if("ans"in t.dataset)ANS=!ANS;else if(t.id==="unhide"){HIDE.clear();ls.set(HK,"[]")}else return load();
+// 자동으로 읽을 때는 앞의 읽기가 끝나지 않았으면 건너뛰고, 버튼을 누르면 새로 읽는다. 늦게 온 예전 응답(SEQ가 다른 것)은 버린다
+const cur=()=>CM?(BAN?CODE+"-"+BAN.replace("-",""):""):CODE,tell=t=>$("st").textContent=t,RE=$("re").textContent;
+let SEQ=0,BUSY=0,CUT=0,reT=0;
+const rst=()=>{$("rs").hidden=DEMO||!cur();$("ru").hidden=DEMO||!cur()||!CUT};
+const btn=(t,off,back)=>{clearTimeout(reT);$("re").textContent=t;$("re").disabled=!!off;if(back)reT=setTimeout(()=>btn(RE),1500)};
+async function load(man){
+ if(!cur()){SEQ++;BUSY=0;ALL=[];CUT=0;sig="";rst();if(man)tell("👆 우리 반을 먼저 골라 주세요");return draw()}
+ if(DEMO){if(man)btn("✓ 예시 화면이에요",0,1);if(!sig){sig="demo";draw()}return}
+ if(BUSY&&!man)return;
+ const q=++SEQ;BUSY=1;if(man)btn("불러오는 중…",1);
+ try{const a=await fetchRows(cur());if(q!==SEQ)return;ALL=a;CUT=a.cut;tell(new Date().toLocaleTimeString("ko-KR",{hour:"2-digit",minute:"2-digit",second:"2-digit"})+" 기준");if(man)btn("✓ 새로 불러왔어요",0,1)}
+ catch(e){if(q!==SEQ)return;tell("⚠️ 불러오지 못했어요. 인터넷을 확인해 주세요");if(man)btn("↻ 다시 시도");return}
+ finally{if(q===SEQ)BUSY=0}
+ rst();const s=CUT+JSON.stringify(ALL);if(s!==sig){sig=s;draw()}}
+// 리셋: 기록은 시트에 그대로 두고 화면에서만 비운다. 저장됐는지 다시 읽어서 확인한다
+async function mark(on){const c=cur(),old=CUT;["rs","ru","re"].forEach(k=>$(k).disabled=true);tell("저장 중… (10초쯤 걸려요)");
+ await post({"수업코드":c,"키":c+"|__reset","_json":JSON.stringify({reset:on?1:0})});
+ ["rs","ru","re"].forEach(k=>$(k).disabled=false);if(c!==cur())return;await load(1);
+ if(c===cur()&&(on?CUT<=old:CUT))alert("아직 저장되지 않았어요. 인터넷 연결을 확인하고 다시 눌러 주세요.")}
+document.addEventListener("click",e=>{const t=e.target.closest("[data-tab],[data-hide],[data-ans],#re,#rs,#ru,#unhide");if(!t)return;
+ if(t.dataset.tab){TAB=t.dataset.tab;history.replaceState(null,"","#"+TAB)}else if(t.dataset.hide){HIDE.add(t.dataset.hide);ls.set(HK,JSON.stringify([...HIDE]))}else if("ans"in t.dataset)ANS=!ANS;else if(t.id==="unhide"){HIDE.clear();ls.set(HK,"[]")}else if(t.id==="rs"){if(confirm(`${CM?lab(BAN):"수업 "+CODE}의 기록 ${ALL.length}명분을 화면에서 비울까요?\n\n· 선생님 화면과 학생들의 피드가 함께 비워져요. 다른 반은 그대로예요.\n· 이미 입장한 학생이 다시 저장하면, 전에 쓴 답도 함께 다시 올라와요.\n· 「리셋 취소」를 누르면 되돌릴 수 있어요.`))mark(1);return}
+ else if(t.id==="ru"){if(confirm("리셋을 취소하고, 리셋 전에 모인 기록을 다시 보일까요?"))mark(0);return}else return load(1);
  draw();window.scrollTo(0,0)});
-$("ban").onchange=e=>{BAN=e.target.value;if(CM){ls.set(CK,BAN);ALL=[];sig="";draw();load()}else draw()};
+$("ban").onchange=e=>{BAN=e.target.value;if(CM){ls.set(CK,BAN);ALL=[];CUT=0;sig="";SEQ++;BUSY=0;btn(RE);tell("");rst();draw();load()}else draw()};
 draw();load();if(!DEMO)setInterval(()=>document.hidden||load(),10000);
 })();

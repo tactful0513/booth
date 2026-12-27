@@ -12,7 +12,7 @@
 body{background:#f3f4f8;font-size:20px}
 #hd{display:flex;align-items:center;gap:14px;padding:12px 24px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
 #hd .logo{font-size:30px}#hd select,#hd button{width:auto;margin:0;font-size:16px;padding:8px 12px;border-radius:10px;background:#f0f1f5;border:0;font-weight:600}
-#hd .sp{flex:1}#st{font-size:15px;color:var(--sub)}
+#hd button:disabled{opacity:.5}#hd .sp{flex:1}#st{font-size:15px;color:var(--sub)}
 #tabs{display:flex;gap:8px;padding:12px 24px;overflow-x:auto;background:#fff;border-bottom:1px solid var(--line)}
 #tabs button{flex:none;padding:10px 16px;border-radius:99px;background:#f0f1f5;font-size:18px;font-weight:700;color:#4a4d5c}#tabs button.on{background:var(--ig);color:#fff}
 #bd{padding:22px 24px 40px;max-width:1800px;margin:0 auto}
@@ -45,12 +45,12 @@ tr.m1 td{font-size:32px;font-weight:800;background:#fff7e0}tr.m2 td,tr.m3 td{fon
 </style>
 </head>
 <body>
-<header id="hd"><b class="logo">Neurogram</b><span class="pill" id="code"></span><select id="ban" aria-label="반 고르기"></select><span class="sp"></span><button id="unhide" hidden></button><span id="st"></span><button id="re">↻ 새로고침</button></header>
+<header id="hd"><b class="logo">Neurogram</b><span class="pill" id="code"></span><select id="ban" aria-label="반 고르기"></select><span class="sp"></span><button id="unhide" hidden></button><span id="st" aria-live="polite"></span><button id="rs" hidden>🧹 리셋</button><button id="ru" hidden>↩ 리셋 취소</button><button id="re">↻ 새로고침</button></header>
 <nav id="tabs"></nav>
 <main id="bd"></main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script src="core.js?v=2"></script>
+<script src="core.js?v=3"></script>
 <script>if(new URLSearchParams(location.search).has("demo"))document.write('<script src="demo.js"><\/script>')</script>
-<script src="board.js?v=2"></script>
+<script src="board.js?v=3"></script>
 </body>
 </html>

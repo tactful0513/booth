@@ -42,7 +42,10 @@ const hookOf=c=>str(obj(c)[obj(c).pick||"c1"])||str(obj(c).c1)||str(obj(c).c2)||
 const okImg=u=>typeof u==="string"&&/^data:image\/(jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(u)?u:"";  // 시트에서 온 그림은 이 형식만 화면에 넣는다
 const parse=rows=>arr(rows).map(r=>{try{const j=JSON.parse(r.json);if(!(j&&j.app==="neuro"&&j.ban&&j.no))return null;if(okImg(r.img))Object.defineProperty(j,"_img",{value:r.img,enumerable:false,writable:true});return j}catch(e){return null}}).filter(Boolean);
 const rid=r=>r.ban+":"+r.no;
-async function fetchRows(code){const j=await(await fetch(API+"?code="+encodeURIComponent(code))).json();if(!j.ok)throw new Error("load");return parse(j.rows)}
+// 선생님이 리셋하면 시트에 표식 줄(키 = 수업코드|__reset)이 생긴다. 그 시각 전에 온 기록은 선생님·학생 화면 모두에서 숨긴다(시트에는 남음)
+async function fetchRows(code){const j=await(await fetch(API+"?code="+encodeURIComponent(code),{cache:"no-store",signal:AbortSignal.timeout?AbortSignal.timeout(25000):undefined})).json();if(!j.ok)throw new Error("load");
+ let cut=0;arr(j.rows).forEach(x=>{try{const o=JSON.parse(x.json);if(o&&"reset"in o&&!o.ban)cut=o.reset?+new Date(x.at)||0:0}catch(e){}});
+ const R=parse(cut?arr(j.rows).filter(x=>+new Date(x.at)>cut):j.rows);R.cut=cut;return R}
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 async function post(row,tries=3){  // 여러 명이 한꺼번에 보내면 시트가 잠깐 잠기므로 쉬었다 다시 보낸다
  const opt={method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(row)};
