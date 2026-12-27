@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>바로미의 진로 상담소 1화 · 세 조각 모으기</title>
+<meta name="description" content="애니메이션 「바로미의 진로 상담소」 1화의 세 가지 직업을 직접 체험하는 게임">
+<meta property="og:title" content="바로미의 진로 상담소 1화 · 세 조각 모으기">
+<meta property="og:description" content="응급구조사, 앱 디자이너, 로봇 연구원을 체험하고 꿈 조각 세 개를 모아 보세요.">
+<meta property="og:image" content="https://tactful0513.github.io/booth/baromi-ep1/img/s6.webp">
+<style>
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:#1c130d;color:#fff;font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;overflow:hidden;touch-action:manipulation}
+button{font:inherit;color:inherit;cursor:pointer;border:0}
+#app{--w:min(100vw,calc((100dvh - 200px)*16/9),1100px);width:var(--w);height:100dvh;margin:0 auto;display:flex;flex-direction:column;justify-content:center}
+#stage{position:relative;width:var(--w);aspect-ratio:16/9;overflow:hidden;background:#000;container-type:inline-size;flex:none}
+#bg,#bg2{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .45s}
+#bg2{opacity:0}
+#layer{position:absolute;inset:0}
+#hud{position:absolute;right:2cqw;top:2cqw;display:flex;gap:1cqw;align-items:center;z-index:5}
+.pc{min-width:26px;min-height:26px;width:5.4cqw;height:5.4cqw;border-radius:1.2cqw;background:rgba(0,0,0,.45);display:grid;place-items:center;font-size:3.2cqw;filter:grayscale(1) brightness(.6);transition:.4s}
+.pc.on{filter:none;background:rgba(255,255,255,.92);transform:scale(1.08)}
+#mute{width:5.4cqw;height:5.4cqw;min-width:30px;min-height:30px;border-radius:50%;background:rgba(0,0,0,.5);font-size:max(2.6cqw,14px)}
+#plogo{position:absolute;left:2cqw;top:2cqw;width:17cqw;z-index:5;pointer-events:none}
+#clogo{position:absolute;right:2cqw;bottom:2cqw;width:13cqw;z-index:5;pointer-events:none;opacity:.9}
+#panel{flex:1;min-height:0;max-height:max(200px,46dvh);background:linear-gradient(#3a2618,#241710);border-top:3px solid #e8872b;padding:12px 16px calc(12px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px;overflow:auto;position:relative}
+#who{font-weight:800;font-size:15px;padding:3px 12px;border-radius:99px;align-self:flex-start;background:#e8872b;color:#201208}
+#who:empty{display:none}
+#text{font-size:clamp(16px,4.3vw,20px);line-height:1.55;min-height:3.1em;white-space:pre-wrap;word-break:keep-all}
+#next{position:absolute;right:14px;bottom:calc(8px + env(safe-area-inset-bottom));font-size:13px;opacity:.7;animation:bob 1s infinite}
+@keyframes bob{50%{transform:translateY(4px)}}
+#opts{display:grid;gap:8px}
+#opts button,.big{background:#f4e3c8;color:#2a1a0e;border-radius:14px;padding:12px 14px;font-weight:700;font-size:16px;text-align:left;box-shadow:0 3px 0 #b98b52}
+#opts button:active,.big:active{transform:translateY(2px);box-shadow:0 1px 0 #b98b52}
+#opts button.on{background:#ffd27a;outline:3px solid #e8872b}
+#opts.two{grid-template-columns:1fr 1fr}
+.big,#opts button.big{background:#e8872b;color:#201208;text-align:center;box-shadow:0 3px 0 #9c5512}
+/* 누를 곳 */
+.hot{position:absolute;transform:translate(-50%,-50%);border-radius:50%;background:rgba(255,255,255,.12);border:.5cqw solid #fff;animation:pulse 1.2s infinite;color:#fff;font-weight:800;font-size:max(2.6cqw,12px);display:grid;place-items:center;text-shadow:0 1px 4px #000}
+.hot.lock{animation:none;opacity:.45;border-style:dashed}
+.hot.done{animation:none;border-color:#7dffa0;background:rgba(40,160,80,.35)}
+@keyframes pulse{50%{box-shadow:0 0 0 2.5cqw rgba(255,255,255,0);background:rgba(255,255,255,.3)}0%{box-shadow:0 0 0 0 rgba(255,255,255,.6)}}
+.half{position:absolute;top:0;bottom:0;width:50%;background:transparent;display:flex;align-items:flex-end;justify-content:center;padding-bottom:4cqw}
+.half span{background:rgba(0,0,0,.65);padding:1cqw 2.4cqw;border-radius:99px;font-weight:800;font-size:max(3cqw,13px);border:.4cqw solid #fff;animation:bob 1s infinite}
+.card{position:absolute;inset:0;display:grid;place-items:center;background:rgba(20,12,6,.78);text-align:center;font-weight:900;font-size:6cqw;line-height:1.4;animation:fade .5s}
+.card small{display:block;font-size:3cqw;font-weight:600;opacity:.85}
+@keyframes fade{from{opacity:0}}
+.toast{position:absolute;left:50%;top:14%;transform:translateX(-50%);background:rgba(0,0,0,.78);padding:1.2cqw 3cqw;border-radius:99px;font-size:max(2.8cqw,13px);font-weight:700;white-space:nowrap;animation:fade .3s;z-index:6}
+.got{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
+.got i{font-style:normal;font-size:26cqw;animation:got 1.3s cubic-bezier(.2,1.6,.4,1) both;filter:drop-shadow(0 0 5cqw #fff)}
+@keyframes got{from{transform:scale(0) rotate(-200deg)}60%{transform:scale(1.15)}to{transform:scale(1)}}
+/* 주문 기계 */
+#kiosk{position:absolute;left:53%;top:50%;transform:translate(-50%,-50%);width:42cqw;height:94%;background:#22262c;border-radius:3cqw;padding:2.2cqw;box-shadow:0 2cqw 6cqw rgba(0,0,0,.6);display:flex;flex-direction:column;gap:1.4cqw}
+#kiosk h3{background:#fff;color:#333;border-radius:1.2cqw;text-align:center;font-size:2.2cqw;padding:.8cqw}
+#kgrid{flex:1;background:#fff;border-radius:1.6cqw;padding:1.6cqw;display:grid;grid-template-columns:1fr 1fr;gap:1.4cqw;position:relative;overflow:hidden}
+.kb{background:#c9c9c9;color:#555;border-radius:1.2cqw;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:1.3cqw;font-weight:600;transition:.35s;gap:.3cqw}
+.kb b{display:none;font-size:5cqw;line-height:1}
+.big-on .kb{font-size:3cqw;font-weight:900;color:#222}
+.icon-on .kb b{display:block}
+.color-on .kb{color:#fff}
+.color-on.big-on .kb,.color-on .kb{text-shadow:0 1px 2px rgba(0,0,0,.5)}
+.glit-on .kb{animation:glit .5s infinite alternate;outline:.6cqw dotted #ff0}
+.glit-on #kgrid::after{content:"✨ ✨ ✨ ✨\A ✨ ✨ ✨\A✨ ✨ ✨ ✨";white-space:pre;position:absolute;inset:0;font-size:5cqw;line-height:2.2;text-align:center;animation:glit .4s infinite alternate;pointer-events:none}
+@keyframes glit{to{filter:hue-rotate(180deg) brightness(1.5)}}
+.kb.hit{outline:.8cqw solid #ff3b3b;transform:scale(.95)}
+.kb.ok{outline:.8cqw solid #23c55e;transform:scale(1.05)}
+#finger{position:absolute;font-size:7cqw;transition:left .9s,top .9s;left:80%;top:90%;z-index:3;pointer-events:none}
+#granny{position:absolute;left:2cqw;bottom:3cqw;width:27cqw;background:rgba(0,0,0,.6);border-radius:2cqw;padding:1.4cqw;font-size:max(2.2cqw,11px);line-height:1.4}
+/* 작은 로봇 */
+#lab{position:absolute;inset:0;background:linear-gradient(rgba(20,14,8,.25),rgba(20,14,8,.25)),url(img/lab.webp) center/cover}
+#floor{position:absolute;left:0;right:0;bottom:0;height:22%;background:linear-gradient(#b98b5e,#8a6238)}
+.step{position:absolute;right:0;background:linear-gradient(#c99558,#a87437);border-top:.8cqw solid #e2b77e;border-left:.5cqw solid #7d5527}
+#bot{position:absolute;left:8%;bottom:22%;width:17cqw;transform-origin:50% 100%;transition:left 2.2s linear,bottom .5s,transform .3s}
+#bot.walk svg{animation:wob .35s infinite alternate}
+@keyframes wob{from{transform:translateY(0) rotate(-2deg)}to{transform:translateY(-.6cqw) rotate(2deg)}}
+#slow{position:absolute;left:50%;top:6%;transform:translateX(-50%);background:#e8872b;color:#201208;font-weight:800;padding:.6cqw 2cqw;border-radius:99px;font-size:max(2.4cqw,12px)}
+/* 끝 화면 */
+#end{position:absolute;inset:0;background:#241710;overflow:auto;padding:20px 18px calc(20px + env(safe-area-inset-bottom));display:none;z-index:20}
+#end .in{max-width:520px;margin:0 auto;display:flex;flex-direction:column;gap:14px;text-align:center}
+#end h2{font-size:24px;line-height:1.4}
+#end .p3{font-size:54px;letter-spacing:8px}
+#end ul{list-style:none;padding:0;text-align:left;background:#f4e3c8;color:#2a1a0e;border-radius:14px;padding:14px 16px;font-weight:600;line-height:1.9}
+#end label{display:flex;gap:8px;align-items:center;text-align:left}
+#end input[type=text]{flex:1;min-width:0;font:inherit;padding:11px 12px;border-radius:12px;border:2px solid #b98b52;background:#fff;color:#222}
+#end input[type=radio]{width:26px;height:26px;accent-color:#e8872b;flex:none}
+#end p{line-height:1.6;opacity:.9}
+#end small{opacity:.6;line-height:1.6}
+#title{position:absolute;inset:0;z-index:30;background:#000 url(img/s6.webp) center/cover;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:14px;padding:24px 20px calc(36px + env(safe-area-inset-bottom));text-align:center}
+#title::before{content:"";position:absolute;inset:0;background:linear-gradient(transparent 30%,rgba(20,12,6,.92) 78%)}
+#title>*{position:relative}
+#title img{width:min(70vw,300px)}
+#title h1{font-size:clamp(22px,6vw,34px);line-height:1.35}
+#title p{opacity:.85;line-height:1.5}
+#title .big{font-size:20px;padding:14px 44px}
+@media (min-aspect-ratio:13/10){ /* 가로 화면: 그림 왼쪽, 대사 오른쪽 */
+ #app{--w:min(64vw,calc(100dvh*16/9));width:min(100vw,calc(var(--w)/.64));flex-direction:row;align-items:stretch}
+ #stage{align-self:center}
+ #panel{border-top:0;border-left:3px solid #e8872b;max-height:none;justify-content:center}
+ #text{font-size:clamp(15px,1.7vw,22px)}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="stage">
+    <img id="bg" alt=""><img id="bg2" alt="">
+    <div id="layer"></div>
+    <img id="plogo" src="img/logo_prog.webp" alt="바로미의 진로 상담소">
+    <img id="clogo" src="img/logo_co.webp" alt="바로교육연구소">
+    <div id="hud"><div class="pc" id="p1">🧩</div><div class="pc" id="p2">🧩</div><div class="pc" id="p3">🧩</div><button id="mute" aria-label="소리 켜기·끄기">🔊</button></div>
+  </div>
+  <div id="panel"><div id="who"></div><div id="text"></div><div id="opts"></div><div id="next">▼ 눌러서 계속</div></div>
+</div>
+<div id="end"><div class="in">
+  <div class="p3">🧩🧩🧩</div>
+  <h2>꿈은 찾는 게 아니라,<br>모으는 거야.</h2>
+  <p>해미 박사가 적은 것은 직업이 아니라 <b>너</b>였어요.</p>
+  <ul><li>🚑 하얀 얼굴을 제일 먼저 봤다</li><li>📱 똑같은 버튼을 제일 먼저 봤다</li><li>🤖 기울어진 로봇을 제일 먼저 봤다</li></ul>
+  <p id="score"></p>
+  <h2 style="font-size:19px">오늘의 미션</h2>
+  <p>이번 주에 해 본 일 세 가지를 적고,<br>시간 가는 줄 몰랐던 일에 동그라미를 쳐 보세요.</p>
+  <label><input type="radio" name="pick" value="0"><input type="text" maxlength="30" placeholder="해 본 일 1"></label>
+  <label><input type="radio" name="pick" value="1"><input type="text" maxlength="30" placeholder="해 본 일 2"></label>
+  <label><input type="radio" name="pick" value="2"><input type="text" maxlength="30" placeholder="해 본 일 3"></label>
+  <small>적은 내용은 이 기기에만 저장되고 어디에도 보내지 않아요.</small>
+  <button class="big" id="again">처음부터 다시 하기</button>
+  <small>그림·목소리·음악: 애니메이션 「바로미의 진로 상담소」 1화 (AI로 제작) · 바로교육연구소</small>
+</div></div>
+<div id="title">
+  <img src="img/logo_prog.webp" alt="바로미의 진로 상담소">
+  <h1>1화 · 꿈이 없는데 어떡하죠?<br>세 조각 모으기</h1>
+  <p>누리와 함께 세 가지 직업을 체험해요.<br>약 7분 · 소리를 켜면 더 재미있어요.</p>
+  <button class="big" id="start">시작하기</button>
+</div>
+<script>
+const $ = s => document.querySelector(s), layer = $('#layer'), who = $('#who'), text = $('#text'), opts = $('#opts'), next = $('#next');
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+const COLOR = { 바로미: '#5b8def', 누리: '#f2a65a', 해미: '#b48be8', 바로봇: '#7ad3e0', '새 손님': '#999', 할머니: '#8fc98a' };
+let misses = 0;
+
+/* 소리 */
+let muted = localStorage.getItem('baromi-mute') === '1';
+const voice = new Audio(), bgm = new Audio('snd/bgm.mp3'); bgm.loop = true; bgm.volume = .22;
+let ac; const tone = (f, d = .15, type = 'sine', v = .15, t0 = 0) => { if (muted) return; try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + t0; o.type = type; o.frequency.value = f; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + d); } catch (e) {} };
+const sfx = { ok: () => [660, 880, 1320].forEach((f, i) => tone(f, .18, 'triangle', .16, i * .09)), no: () => { tone(200, .25, 'sawtooth', .1); tone(150, .3, 'sawtooth', .1, .12); }, tap: () => tone(520, .06, 'triangle', .1), piece: () => [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, .35, 'triangle', .17, i * .11)), fall: () => { tone(300, .1, 'square', .1); tone(90, .35, 'sawtooth', .16, .1); } };
+function speak(id) { voice.pause(); if (!id || muted) return; voice.src = 'snd/' + id + '.mp3'; voice.play().catch(() => {}); }
+function setMute(m) { muted = m; localStorage.setItem('baromi-mute', m ? '1' : '0'); $('#mute').textContent = m ? '🔇' : '🔊'; if (m) { voice.pause(); bgm.pause(); } else bgm.play().catch(() => {}); }
+$('#mute').onclick = e => { e.stopPropagation(); setMute(!muted); };
+addEventListener('keydown', e => { if (e.key === 'm' || e.key === 'M') setMute(!muted); });
+
+/* 화면 */
+let cur = '';
+function show(img) { if (!img || img === cur) return; cur = img; const a = $('#bg'), b = $('#bg2'); b.src = a.src || ''; b.style.transition = 'none'; b.style.opacity = a.src ? 1 : 0; a.src = 'img/' + img + '.webp'; requestAnimationFrame(() => { b.style.transition = ''; b.style.opacity = 0; }); }
+const preload = list => list.forEach(n => { new Image().src = 'img/' + n + '.webp'; });
+function tapAnywhere() { return new Promise(res => { const done = e => { if (e.type === 'keydown' && e.key !== ' ' && e.key !== 'Enter') return; if (e.target.closest && e.target.closest('#mute')) return; removeEventListener('keydown', done); $('#app').removeEventListener('click', done); res(); }; setTimeout(() => { addEventListener('keydown', done); $('#app').addEventListener('click', done); }, 60); }); }
+/* 대사 한 줄: 글자가 차례로 나오고, 누르면 다 보이고, 한 번 더 누르면 넘어감 */
+async function say(name, line, o = {}) {
+  if (o.img) show(o.img); opts.innerHTML = ''; who.textContent = name || ''; who.style.background = COLOR[name] || '#e8872b'; text.textContent = ''; next.style.display = 'none'; speak(o.snd);
+  let skip = false; const stop = tapAnywhere().then(() => { skip = true; });
+  for (let i = 1; i <= line.length && !skip; i++) { text.textContent = line.slice(0, i); await wait(34); }
+  text.textContent = line; if (o.hold) return;
+  next.style.display = ''; if (skip) { await wait(120); await tapAnywhere(); } else await stop; next.style.display = 'none';
+}
+function ask(name, line, choices, cls = '') { /* 선택지 → 고른 번호 */
+  return new Promise(async res => { await say(name, line, { hold: true }); opts.className = cls; choices.forEach((c, i) => { const b = el('button', '', c); b.onclick = e => { e.stopPropagation(); sfx.tap(); opts.innerHTML = ''; res(i); }; opts.append(b); }); });
+}
+function toast(msg, ms = 1500) { const t = el('div', 'toast', msg); layer.append(t); setTimeout(() => t.remove(), ms); }
+async function card(big, small) { voice.pause(); who.textContent = ''; text.textContent = ''; opts.innerHTML = ''; const c = el('div', 'card', `<div>${big}<small>${small}</small></div>`); layer.append(c); sfx.ok(); await wait(1900); c.remove(); }
+async function piece(n, emoji, snd, img) { await say('바로봇', ['삐빅! 첫 번째 조각 획득!', '두 번째 조각 획득!', '세 번째 조각 획득!'][n - 1], { img, snd, hold: true }); const g = el('div', 'got', `<i>${emoji}</i>`); layer.append(g); sfx.piece(); const p = $('#p' + n); p.textContent = emoji; p.classList.add('on'); await wait(1900); g.remove(); }
+
+/* 문 세 개 */
+async function doors(n) {
+  show('q4'); who.textContent = ''; opts.innerHTML = ''; next.style.display = 'none'; text.textContent = ['첫 번째 문을 눌러 열어 보세요.', '두 번째 문을 눌러 열어 보세요.', '마지막 문을 눌러 열어 보세요.'][n - 1];
+  await new Promise(res => { [[26, 54], [40, 54], [53.5, 52]].forEach(([x, y], i) => { const h = el('button', 'hot' + (i + 1 < n ? ' done' : i + 1 > n ? ' lock' : ''), i + 1 < n ? '✓' : i + 1); h.style.cssText = `left:${x}%;top:${y}%;width:11cqw;height:11cqw`; h.setAttribute('aria-label', (i + 1) + '번째 문'); h.onclick = e => { e.stopPropagation(); if (i + 1 === n) { sfx.ok(); res(); } else toast(i + 1 < n ? '이미 다녀온 문이에요.' : '차례대로 열어 보자!'); }; layer.append(h); }); });
+  layer.innerHTML = '';
+}
+
+/* 1. 응급구조사 */
+async function jobA() {
+  await card('첫 번째 문', '응급구조사');
+  await say('', '자전거 사고 현장이에요. 토끼는 크게 울고, 코알라는 말없이 앉아 있어요.', { img: 'a1' });
+  await say('바로미', '네가 응급구조사야. 누구에게 먼저 갈래?', { img: 'a1', snd: 'a1', hold: true });
+  show('a1z'); await wait(500);
+  const pick = await new Promise(res => { ['크게 우는 토끼', '조용히 앉은 코알라'].forEach((t, i) => { const h = el('button', 'half', `<span>${t}</span>`); h.style.left = i * 50 + '%'; h.onclick = e => { e.stopPropagation(); sfx.tap(); res(i); }; layer.append(h); }); });
+  layer.innerHTML = '';
+  if (pick === 0) { misses++; await say('누리', '우는 친구요!', { img: 'a2', snd: 'a2' }); }
+  else await say('', '누리는 조용히 앉아 있는 코알라 쪽을 가리켰어요.', { img: 'a1z' });
+  await say('해미', '소리치는 사람은 숨을 쉬고 있어. 조용한 사람을 먼저 확인해야지.', { img: 'a3', snd: 'a3' });
+  await say('누리', '앗... 얼굴이 하얘요. 이쪽부터 볼게요!', { img: 'a4', snd: 'a4' });
+  const cases = [
+    ['다친 친구가 세 명 더 있어요. 누구를 먼저 확인할까요?', ['🐿️ "아파요!" 하고 소리치며 무릎을 문지르는 다람쥐', '🦝 괜찮다며 혼자 걸어 다니는 너구리', '🦔 불러도 대답이 없는 고슴도치'], 2, '소리칠 수 있다는 건 숨을 쉰다는 뜻이야. 대답이 없는 쪽부터.'],
+    ['마지막 현장이에요. 누구를 먼저 확인할까요?', ['🦊 다리를 붙잡고 엉엉 우는 여우', '🐻 말없이 숨을 가쁘게 쉬고 입술이 파란 곰', '🦆 휴대폰으로 사진을 찍고 있는 오리'], 1, '조용한데 숨이 가쁘고 입술이 파랗지? 가장 급한 신호야.']];
+  for (const [q, ch, ans, why] of cases) { for (;;) { const i = await ask('바로미', q, ch); if (i === ans) { sfx.ok(); await say('해미', '맞아. ' + why, { img: 'a3' }); break; } sfx.no(); misses++; await say('해미', '땡. ' + why + ' 다시 골라 봐.', { img: 'a3' }); } }
+  await piece(1, '🚑', 'a5', 'a5');
+}
+
+/* 2. 앱 디자이너 */
+const MENU = [['유자차', '🍋', '#e0a100'], ['커피', '☕', '#6b4226'], ['우유', '🥛', '#3b82c4'], ['주스', '🧃', '#e8632b'], ['코코아', '🍫', '#8a3f5c'], ['생수', '💧', '#1f9aa8']];
+async function jobB() {
+  await card('두 번째 문', '앱 디자이너');
+  await say('바로미', '두 번째는 앱 디자이너. 할머니가 왜 못 누르실까?', { img: 'b1', snd: 'b1' });
+  await say('누리', '글씨가 작고... 어? 버튼이 다 똑같이 생겼어요.', { img: 'b2', snd: 'b2' });
+  show('b2'); const k = el('div', '', `<div id="kiosk"><h3>무엇을 드릴까요?</h3><div id="kgrid">${MENU.map(m => `<div class="kb"><b>${m[1]}</b>${m[0]}</div>`).join('')}<div id="finger">👆</div></div></div><div id="granny">🐢 할머니<br>"따뜻한 <b>유자차</b> 한 잔 마시고 싶은데…"</div>`); layer.append(k);
+  const kiosk = $('#kiosk'), kbs = [...k.querySelectorAll('.kb')], st = { big: 0, color: 0, icon: 0, glit: 0 }, finger = $('#finger');
+  const TOOLS = [['big', '🔠 글씨 키우기'], ['color', '🎨 색으로 구분하기'], ['icon', '🖼️ 그림 넣기'], ['glit', '✨ 반짝이 장식 넣기']];
+  const paint = () => { for (const key in st) kiosk.classList.toggle(key + '-on', !!st[key]); kbs.forEach((b, i) => b.style.background = st.color ? MENU[i][2] : ''); };
+  for (;;) {
+    who.textContent = '누리'; who.style.background = COLOR.누리; text.textContent = '주문 기계 화면을 고쳐 보자. 고칠 것을 고르고, 할머니께 보여 드려요.'; next.style.display = 'none'; opts.className = 'two'; opts.innerHTML = '';
+    await new Promise(res => { TOOLS.forEach(([key, label]) => { const b = el('button', st[key] ? 'on' : '', label); b.onclick = e => { e.stopPropagation(); sfx.tap(); st[key] ^= 1; b.classList.toggle('on', !!st[key]); paint(); }; opts.append(b); }); const go = el('button', 'big', '할머니께 보여 드리기'); go.style.gridColumn = '1/-1'; go.onclick = e => { e.stopPropagation(); res(); }; opts.append(go); });
+    opts.innerHTML = ''; opts.className = '';
+    const why = st.glit ? '아이고, 반짝거려서 눈이 어지럽구나…' : !st.big ? '글씨가 너무 작아서 안 보이는구나…' : !st.color ? '다 똑같이 생겨서 뭐가 뭔지 모르겠구나…' : !st.icon ? '유자차가 어떤 건지… 그림이 있으면 알 텐데.' : '';
+    const target = why ? 1 + Math.floor(Math.random() * 5) : 0, tb = kbs[target], g = $('#kgrid').getBoundingClientRect(), r = tb.getBoundingClientRect();
+    finger.style.left = '80%'; finger.style.top = '90%'; await wait(300); finger.style.left = (r.left - g.left + r.width * .4) / g.width * 100 + '%'; finger.style.top = (r.top - g.top + r.height * .45) / g.height * 100 + '%'; await wait(1100);
+    if (!why) { tb.classList.add('ok'); sfx.ok(); await say('할머니', '아이고, 이제 한눈에 보이네! 유자차, 여기 있구나. 고맙다, 얘야.'); break; }
+    tb.classList.add('hit'); sfx.no(); misses++; await say('할머니', why + ` (${MENU[target][0]}를 잘못 누르셨어요)`); tb.classList.remove('hit');
+  }
+  layer.innerHTML = '';
+  await say('해미', '흠, 제법인데. 예쁘게 만드는 일이 아니라, 헷갈리지 않게 만드는 일이거든.', { img: 'b3', snd: 'b3' });
+  await piece(2, '📱', 'b4', 'a5');
+}
+
+/* 3. 로봇 연구원 */
+const BOT = `<svg viewBox="0 0 100 130" width="100%"><line x1="50" y1="14" x2="50" y2="4" stroke="#8a6d00" stroke-width="3"/><circle cx="50" cy="4" r="4" fill="#ffd23f"/><rect x="18" y="12" width="64" height="48" rx="22" fill="#ffc928" stroke="#c98f00" stroke-width="3"/><rect x="27" y="22" width="46" height="28" rx="13" fill="#16181d"/><circle cx="40" cy="36" r="5" fill="#6fd6ff"/><circle cx="60" cy="36" r="5" fill="#6fd6ff"/><rect x="26" y="62" width="48" height="40" rx="18" fill="#ffc928" stroke="#c98f00" stroke-width="3"/><circle cx="50" cy="80" r="6" fill="#3aa7ff"/><rect x="10" y="68" width="14" height="8" rx="4" fill="#9aa0a6"/><rect x="76" y="68" width="14" height="8" rx="4" fill="#9aa0a6"/><rect x="30" y="100" width="14" height="16" fill="#9aa0a6"/><rect x="56" y="100" width="14" height="16" fill="#9aa0a6"/><rect x="24" y="114" width="24" height="12" rx="5" fill="#ffb300"/><rect x="52" y="114" width="24" height="12" rx="5" fill="#ffb300"/><rect id="pad" x="22" y="126" width="28" height="4" rx="2" fill="#2f7bff" opacity="0"/></svg>`;
+async function jobC() {
+  await card('마지막 문', '로봇 연구원');
+  await say('바로봇', '내 동생이 계속 넘어져!', { img: 'c1', snd: 'c1' });
+  cur = ''; const lab = el('div', '', `<div id="lab"></div><div id="floor"></div>${[0, 1, 2].map(i => `<div class="step" style="bottom:22%;width:${30 - i * 9}%;height:${(i + 1) * 9}%"></div>`).join('')}<div id="bot">${BOT}</div>`); layer.append(lab);
+  const bot = $('#bot'), reset = () => { bot.className = ''; bot.style.transition = 'none'; bot.style.left = '8%'; bot.style.bottom = '22%'; bot.style.transform = ''; bot.offsetWidth; bot.style.transition = ''; };
+  async function walk(tiltMs, dir = -1, fall = true) { /* 계단 앞까지 걷고, 기울고, 넘어짐 */
+    reset(); await wait(200); bot.classList.add('walk'); bot.style.left = '50%'; await wait(2250); bot.classList.remove('walk');
+    if (!fall) return; bot.style.transition = 'transform .12s'; bot.style.transform = `rotate(${dir * 13}deg)`; await wait(tiltMs); bot.style.transition = 'transform .35s ease-in'; bot.style.transform = `rotate(${dir * 88}deg)`; sfx.fall(); await wait(700);
+  }
+  let tries = 0;
+  for (;;) {
+    who.textContent = ''; opts.innerHTML = ''; next.style.display = 'none'; text.textContent = tries ? '이번에는 조금 느리게 보여 줄게요. 넘어지기 직전을 잘 보세요.' : '작은 로봇이 계단으로 걸어가요. 넘어지기 직전을 잘 보세요.';
+    const tag = tries ? el('div', '', '<div id="slow">느리게 보기</div>') : null; if (tag) layer.append(tag);
+    await walk([260, 650, 1300][Math.min(tries, 2)]); if (tag) tag.remove();
+    const a = await ask('바로미', '넘어지기 전에, 화면에서 어느 쪽으로 기울었을까?', ['⬅ 왼쪽', '오른쪽 ➡', '🔁 못 봤어요, 다시 볼래요'], 'two');
+    if (a === 0) { sfx.ok(); break; }
+    if (a === 1) { sfx.no(); misses++; }
+    tries++; await say('누리', '잠깐만요, 다시 한번 걸어 볼래?', { snd: 'c2a' });
+  }
+  layer.innerHTML = '';
+  await say('누리', '아, 넘어지기 전에 꼭 왼쪽으로 기울어요!', { img: 'c2', snd: 'c2' });
+  cur = ''; layer.append(lab); reset();
+  for (;;) {
+    const a = await ask('바로봇', '파란 받침을 어디에 붙이면 동생이 안 넘어질까?', ['🦶 왼쪽 발 밑', '🦶 오른쪽 발 밑', '📡 머리 위'], '');
+    const pad = bot.querySelector('#pad'); pad.setAttribute('opacity', a < 2 ? 1 : 0); pad.setAttribute('x', a === 1 ? 50 : 22); pad.setAttribute('y', 126);
+    text.textContent = '다시 걸어 볼게요…';
+    if (a === 0) { await walk(0, -1, false); for (let i = 0; i < 3; i++) { bot.style.transition = 'left .5s,bottom .5s'; bot.style.left = 65 + i * 9 + '%'; bot.style.bottom = 22 + (i + 1) * 9 + '%'; tone(500 + i * 120, .12, 'triangle', .14); await wait(600); } sfx.ok(); await wait(500); break; }
+    sfx.tap(); misses++; await walk(500); await say('해미', a === 1 ? '오른쪽을 높이면 왼쪽으로 더 기울지. 기우는 쪽을 받쳐 줘야 해.' : '머리에 얹으면 더 무거워질 뿐이야. 기우는 쪽 발을 봐.');
+  }
+  layer.innerHTML = '';
+  await say('바로미', '고친 것보다 멋진 건, 넘어지는 순간을 놓치지 않은 거야.', { img: 'c3', snd: 'c3' });
+  await piece(3, '🤖', 'c4', 'a5');
+}
+
+async function story() {
+  misses = 0; for (let i = 1; i <= 3; i++) { $('#p' + i).textContent = '🧩'; $('#p' + i).classList.remove('on'); }
+  preload(['s2', 's3', 's4', 's5', 's6', 'q4', 'a1', 'a1z']);
+  await say('누리', '저… 꿈이 없는데, 여기 들어와도 돼요?', { img: 's1', snd: 's1' });
+  await say('바로미', '어서 와! 나는 꿈 없는 손님이 제일 반갑더라.', { img: 's2', snd: 's2' });
+  await say('바로봇', '삐빅! 오늘 온 손님, 또 꿈 없음!', { img: 's3', snd: 's3' });
+  await say('해미', '놀랄 일도 아니야. 중학생 열 명 중 네 명 가까이가 희망 직업이 없대.', { img: 's4', snd: 's4' });
+  await say('누리', '진짜요? 저만 그런 줄 알았어요.', { img: 's5', snd: 's5' });
+  await say('바로미', '꿈은 찾는 게 아니라, 모으는 거야. 오늘 딱 세 조각만 모아 볼까?', { img: 's6', snd: 's6' });
+  await say('바로미', '모르는 게 당연하지. 아직 안 해 봤잖아! 자, 문 세 개 중 첫 번째부터.', { img: 'q4', snd: 'q4' });
+  preload(['a2', 'a3', 'a4', 'a5']); await doors(1); await jobA();
+  preload(['b1', 'b2', 'b3']); await doors(2); await jobB();
+  preload(['c1', 'c2', 'c3', 'lab']); await doors(3); await jobC();
+  await say('누리', '그런데요... 셋 다 제 꿈은 아닌 것 같아요.', { img: 's5', snd: 'd1' });
+  await say('바로봇', '삐... 실패?', { img: 's3', snd: 'd2' });
+  await say('해미', '실패는 무슨. 나는 직업이 아니라, 너를 적고 있었거든.', { img: 's4', snd: 'd3' });
+  await say('해미', '하얀 얼굴, 똑같은 버튼, 기울어진 로봇. 세 번 다, 네가 제일 먼저 봤어.', { img: 's4', snd: 'd4' });
+  await say('누리', '제가... 잘 보는 사람이에요?', { img: 's5', snd: 'd5' });
+  await say('바로미', '그게 네 첫 번째 조각이야. 꿈은 직업 이름이 아니라, 이런 조각에서 시작돼.', { img: 's2', snd: 'd6' });
+  await say('바로미', '오늘의 미션! 이번 주에 해 본 일 세 가지를 적고, 시간 가는 줄 몰랐던 일에 동그라미 쳐 봐.', { img: 's2', snd: 'e1' });
+  voice.pause(); $('#score').textContent = misses ? `다시 살펴본 횟수: ${misses}번 — 다시 보는 것도 잘 보는 방법이에요.` : '한 번도 놓치지 않았어요. 정말 잘 보는 사람!'; $('#end').style.display = 'block'; sfx.piece();
+}
+
+/* 미션 메모: 이 기기에만 저장 */
+const notes = JSON.parse(localStorage.getItem('baromi-ep1-notes') || '{"t":["","",""],"p":-1}'), tin = [...document.querySelectorAll('#end input[type=text]')], rin = [...document.querySelectorAll('#end input[type=radio]')];
+const saveNotes = () => localStorage.setItem('baromi-ep1-notes', JSON.stringify({ t: tin.map(i => i.value), p: rin.findIndex(r => r.checked) }));
+tin.forEach((i, n) => { i.value = notes.t[n] || ''; i.oninput = saveNotes; }); rin.forEach((r, n) => { r.checked = notes.p === n; r.onchange = saveNotes; });
+$('#again').onclick = () => { $('#end').style.display = 'none'; story(); };
+$('#mute').textContent = muted ? '🔇' : '🔊';
+$('#start').onclick = () => { $('#title').remove(); if (!muted) bgm.play().catch(() => {}); story(); };
+document.addEventListener('visibilitychange', () => { if (document.hidden) { bgm.pause(); voice.pause(); } else if (!muted && !$('#title')) bgm.play().catch(() => {}); });
+</script>
+</body>
+</html>
