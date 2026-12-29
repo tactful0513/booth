@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>바로미의 진로 상담소 3화 · 밤이의 다리(탐험판)</title>
+<meta name="description" content="애니메이션 「바로미의 진로 상담소」 3화처럼 토목공학기술자가 되어, 네모와 세모를 직접 밀어 보고 스파게티 다리를 이어 보는 게임">
+<meta property="og:title" content="바로미의 진로 상담소 3화 · 세모로 다리 잇기">
+<meta property="og:description" content="면을 많이 쓴 다리는 왜 무너졌을까? 직접 밀어 보고, 세모로 이어 보세요.">
+<meta property="og:image" content="https://tactful0513.github.io/booth/baromi-ep3/img/w1.webp">
+<style>
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:#1c130d;color:#fff;font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;overflow:hidden;touch-action:manipulation}
+button{font:inherit;color:inherit;cursor:pointer;border:0}
+#app{--w:min(100vw,calc(100dvh*16/9));position:fixed;left:0;top:0;width:100vw;height:100dvh;display:grid;place-items:center;background:#000}
+@media (orientation:portrait){ /* 세로로 든 폰: 화면을 통째로 돌려 가로로 보여 줌 */
+ #app{--w:min(100dvh,calc(100vw*16/9));width:100dvh;height:100vw;transform-origin:0 0;transform:rotate(90deg) translateY(-100%)}
+}
+#stage{position:relative;width:var(--w);aspect-ratio:16/9;overflow:hidden;background:#000;container-type:inline-size}
+#bg,#bg2{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .45s}
+#bg2{opacity:0}
+#layer{position:absolute;inset:0}
+#hud{position:absolute;right:2cqw;top:2cqw;display:flex;gap:1cqw;align-items:center;z-index:8}
+.pc{min-width:26px;min-height:26px;width:5cqw;height:5cqw;border-radius:1.2cqw;background:rgba(0,0,0,.45);display:grid;place-items:center;font-size:max(2.8cqw,15px);filter:grayscale(1) brightness(.6);transition:.4s}
+.pc.on{filter:none;background:rgba(255,255,255,.92);transform:scale(1.08)}
+#mute{width:5cqw;height:5cqw;min-width:30px;min-height:30px;border-radius:50%;background:rgba(0,0,0,.5);font-size:max(2.4cqw,14px)}
+#plogo{position:absolute;left:2cqw;top:2cqw;width:15cqw;z-index:5;pointer-events:none}
+/* 대사 상자: 장면 아래쪽에 겹쳐 놓음 */
+#panel{position:absolute;left:3cqw;right:3cqw;bottom:2.5cqw;min-height:13.5cqw;background:linear-gradient(rgba(44,28,16,.88),rgba(24,15,9,.93));border:.35cqw solid #e8872b;border-radius:2cqw;padding:2.6cqw 3cqw 2cqw;z-index:6;box-shadow:0 1cqw 3cqw rgba(0,0,0,.5)}
+#panel.off{display:none}
+#who{position:absolute;left:2.4cqw;top:-2cqw;font-weight:800;font-size:clamp(12px,2.3cqw,24px);padding:.5cqw 2.2cqw;border-radius:99px;background:#e8872b;color:#201208;border:.3cqw solid #fff}
+#who:empty{display:none}
+#text{font-size:clamp(13px,2.7cqw,30px);line-height:1.5;white-space:pre-wrap;word-break:keep-all;text-shadow:0 1px 3px #000}
+#next{position:absolute;right:2.4cqw;bottom:1cqw;font-size:clamp(10px,1.7cqw,18px);opacity:.75;animation:bob 1s infinite}
+@keyframes bob{50%{transform:translateY(4px)}}
+/* 선택 버튼: 장면 한가운데 */
+#opts{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);width:min(74cqw,100%);display:grid;gap:1.4cqw;z-index:7}
+#opts:empty{display:none}
+#opts button,.big{background:#f4e3c8;color:#2a1a0e;border-radius:1.8cqw;padding:1.5cqw 2.4cqw;font-weight:700;font-size:clamp(12px,2.4cqw,26px);text-align:left;box-shadow:0 .5cqw 0 #b98b52,0 1cqw 3cqw rgba(0,0,0,.45);border:.3cqw solid #fff}
+#opts button:active,.big:active{transform:translateY(2px)}
+#opts button.on{background:#ffd27a;border-color:#e8872b}
+#opts.two{grid-template-columns:1fr 1fr;width:60cqw}
+#opts.two button:nth-child(3){grid-column:1/-1;text-align:center}
+#opts.side{left:auto;right:2cqw;top:41%;transform:translateY(-50%);width:23cqw;gap:1cqw}
+#opts.side button{padding:1.1cqw 1.2cqw;font-size:clamp(11px,1.9cqw,20px)}
+.big,#opts button.big{background:#e8872b;color:#201208;text-align:center;box-shadow:0 .5cqw 0 #9c5512,0 1cqw 3cqw rgba(0,0,0,.45)}
+/* 누를 곳 */
+.hot{position:absolute;transform:translate(-50%,-50%);border-radius:50%;background:rgba(255,255,255,.12);border:.5cqw solid #fff;animation:pulse 1.2s infinite;color:#fff;font-weight:800;font-size:max(2.6cqw,12px);display:grid;place-items:center;text-shadow:0 1px 4px #000}
+.hot.lock{animation:none;opacity:.45;border-style:dashed}
+.hot.done{animation:none;border-color:#7dffa0;background:rgba(40,160,80,.35)}
+@keyframes pulse{50%{box-shadow:0 0 0 2.5cqw rgba(255,255,255,0);background:rgba(255,255,255,.3)}0%{box-shadow:0 0 0 0 rgba(255,255,255,.6)}}
+.half{position:absolute;top:0;bottom:0;width:50%;background:transparent;display:flex;align-items:flex-start;justify-content:center;padding-top:9cqw}
+.half span{background:rgba(0,0,0,.65);padding:1cqw 2.4cqw;border-radius:99px;font-weight:800;font-size:max(3cqw,13px);border:.4cqw solid #fff;animation:bob 1s infinite}
+.card{position:absolute;inset:0;display:grid;place-items:center;background:rgba(20,12,6,.78);text-align:center;font-weight:900;font-size:6cqw;line-height:1.4;animation:fade .5s}
+.card small{display:block;font-size:3cqw;font-weight:600;opacity:.85}
+@keyframes fade{from{opacity:0}}
+.toast{position:absolute;left:50%;top:14%;transform:translateX(-50%);background:rgba(0,0,0,.78);padding:1.2cqw 3cqw;border-radius:99px;font-size:max(2.8cqw,13px);font-weight:700;white-space:nowrap;animation:fade .3s;z-index:6}
+.got{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
+.got i{font-style:normal;font-size:26cqw;animation:got 1.3s cubic-bezier(.2,1.6,.4,1) both;filter:drop-shadow(0 0 5cqw #fff)}
+@keyframes got{from{transform:scale(0) rotate(-200deg)}60%{transform:scale(1.15)}to{transform:scale(1)}}
+/* 끝 화면 */
+#end{position:absolute;inset:0;background:#241710;overflow:auto;padding:20px 18px calc(20px + env(safe-area-inset-bottom));display:none;z-index:20}
+#end .in{max-width:520px;margin:0 auto;display:flex;flex-direction:column;gap:14px;text-align:center}
+#end h2{font-size:24px;line-height:1.4}
+#end .p3{font-size:54px;letter-spacing:8px}
+#end ul{list-style:none;padding:0;text-align:left;background:#f4e3c8;color:#2a1a0e;border-radius:14px;padding:14px 16px;font-weight:600;line-height:1.9}
+#end label{display:flex;gap:8px;align-items:center;text-align:left}
+#end input[type=text]{flex:1;width:100%;min-width:0;font:inherit;padding:11px 12px;border-radius:12px;border:2px solid #b98b52;background:#fff;color:#222}
+#end input[type=radio]{width:26px;height:26px;accent-color:#e8872b;flex:none}
+#end p{line-height:1.6;opacity:.9}
+#end small{opacity:.6;line-height:1.6}
+#title{position:absolute;inset:0;z-index:30;background:#000 url(img/w1.webp) center/cover;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:1.6cqw;padding:3cqw;text-align:center}
+#title::before{content:"";position:absolute;inset:0;background:linear-gradient(transparent 30%,rgba(20,12,6,.92) 78%)}
+#title>*{position:relative}
+#title img{width:30cqw}
+#title .co{width:14cqw;position:absolute;right:2cqw;top:2cqw}
+#title h1{font-size:clamp(16px,3.6cqw,40px);line-height:1.3}
+#title p{opacity:.9;line-height:1.45;font-size:clamp(12px,2.1cqw,22px)}
+#title .big{font-size:clamp(15px,2.8cqw,30px);padding:1.4cqw 6cqw;border:.3cqw solid #fff}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+/* 일 나누기 */
+#sort{position:absolute;inset:0;background:rgba(20,12,6,.5);display:flex;flex-direction:column;align-items:center;gap:1.4cqw;padding:8.5cqw 3cqw 0}
+#tcard{background:#fff;color:#2a1a0e;border-radius:2cqw;padding:1.3cqw 3cqw;font-weight:800;font-size:clamp(13px,2.8cqw,30px);box-shadow:0 1cqw 3cqw rgba(0,0,0,.5);min-width:46cqw;text-align:center;border:.35cqw solid #e8872b}
+#tcard small{display:block;font-weight:600;font-size:clamp(10px,1.5cqw,16px);opacity:.6}
+#bins{display:grid;grid-template-columns:repeat(3,1fr);gap:1.6cqw;width:100%}
+.bin{background:#f4e3c8;color:#2a1a0e;border-radius:1.8cqw;border:.3cqw solid #fff;padding:.9cqw;height:20.5cqw;display:flex;flex-direction:column;justify-content:center;gap:.4cqw;font-weight:800;font-size:clamp(16px,3.3cqw,36px);box-shadow:0 .5cqw 0 #b98b52;overflow:hidden}
+.bin:has(i){justify-content:flex-start;font-size:clamp(13px,2.4cqw,26px)}   /* 일이 담기면 제목은 위로 */
+.bin:active{transform:translateY(2px)}
+.bin i{font-style:normal;font-weight:600;font-size:clamp(11px,1.75cqw,19px);background:#fff;border-radius:.8cqw;padding:.2cqw .8cqw;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wait .bin{pointer-events:none;opacity:.65}
+#draw{position:absolute;inset:0;background:rgba(20,12,6,.6);display:flex;align-items:flex-start;justify-content:center;gap:1.6cqw;padding:7.4cqw 3cqw 0}
+#pad{background:#fffdf6;border-radius:1.4cqw;border:.4cqw solid #e8872b;box-shadow:0 1cqw 3cqw rgba(0,0,0,.5);height:31cqw;aspect-ratio:4/3;touch-action:none;cursor:crosshair}
+#tools{display:flex;flex-direction:column;gap:1cqw;align-items:stretch}
+#tools .sw{width:6cqw;height:4.2cqw;border-radius:1.2cqw;border:.4cqw solid #fff;align-self:center;opacity:.7}
+#tools .sw.on{opacity:1;outline:.4cqw solid #e8872b}
+#tools .tb{font:inherit;font-weight:800;font-size:clamp(13px,2.2cqw,24px);padding:1cqw 1.6cqw;border-radius:1.4cqw;border:.3cqw solid #fff;background:#f4e3c8;color:#2a1a0e}
+#tools #ok{background:#e8872b;color:#fff}
+.art{position:absolute;right:3cqw;top:9cqw;width:22cqw;background:#fff;padding:.7cqw .7cqw .3cqw;border-radius:.8cqw;box-shadow:0 1cqw 3cqw rgba(0,0,0,.55);transform:rotate(3deg);text-align:center;color:#2a1a0e;font-weight:800;font-size:clamp(10px,1.5cqw,16px);animation:fade .5s}
+.art img{width:100%;display:block;border-radius:.4cqw}
+#end .task{display:flex;gap:8px;align-items:center}
+#end input[type=checkbox]{width:26px;height:26px;accent-color:#e8872b;flex:none}
+#end .src{font-size:13px;opacity:.7;line-height:1.6;text-align:left}
+/* 걸어 다니기 */
+#world{position:absolute;inset:0;z-index:2;overflow:hidden;cursor:pointer}
+.ent{position:absolute;transform:translate(-50%,-100%);transform-origin:50% 100%;pointer-events:auto;line-height:0}
+.ent img{display:block;transform:scaleX(var(--f,1));filter:drop-shadow(0 .6cqw .5cqw rgba(0,0,0,.35));pointer-events:none}
+.ent::after{content:"";position:absolute;left:12%;right:12%;bottom:-.6cqw;height:1.6cqw;background:radial-gradient(rgba(0,0,0,.38),transparent 70%);z-index:-1}
+.ent .mark{display:none;position:absolute;left:50%;top:-5.2cqw;transform:translateX(-50%);width:4.2cqw;height:4.2cqw;border-radius:50%;background:#e8872b;border:.35cqw solid #fff;color:#fff;font:900 2.8cqw/3.5cqw system-ui;text-align:center;animation:bob .8s infinite}
+.ent.target .mark{display:block}
+.ent .name{position:absolute;left:50%;bottom:-3.2cqw;transform:translateX(-50%);font:700 clamp(9px,1.4cqw,15px)/1.5 system-ui;background:rgba(0,0,0,.55);color:#fff;padding:0 1cqw;border-radius:99px;white-space:nowrap}
+.spot{display:grid;place-items:center;width:7cqw;height:7cqw;border-radius:50%;background:rgba(255,255,255,.2);border:.4cqw dashed #fff;font-size:3.4cqw;line-height:1}
+.ent.me.walk img{animation:hop .32s infinite alternate}
+@keyframes hop{to{transform:scaleX(var(--f,1)) translateY(-.7cqw)}}
+#goal{position:absolute;left:50%;top:2cqw;transform:translateX(-50%);z-index:7;background:rgba(24,15,9,.88);border:.3cqw solid #e8872b;border-radius:99px;padding:.7cqw 2.4cqw;font-weight:800;font-size:clamp(11px,2cqw,22px);white-space:nowrap;display:none}
+#act{position:absolute;left:50%;top:11.6cqw;transform:translateX(-50%);z-index:7;display:none;font-size:clamp(13px,2.5cqw,28px);padding:1.2cqw 4cqw;border:.3cqw solid #fff}
+#help{position:absolute;left:50%;top:7.6cqw;transform:translateX(-50%);white-space:nowrap;z-index:6;font-size:clamp(9px,1.4cqw,15px);background:rgba(0,0,0,.5);padding:.4cqw 1.2cqw;border-radius:99px;display:none;pointer-events:none}
+/* 실험 화면(밀어 보기·다리 잇기) */
+#lab{position:absolute;inset:0;background:rgba(20,12,6,.6);display:flex;align-items:flex-start;justify-content:center;gap:1.6cqw;padding:7.4cqw 3cqw 0}
+#cv{background:#f7f1e3;border-radius:1.4cqw;border:.4cqw solid #e8872b;box-shadow:0 1cqw 3cqw rgba(0,0,0,.5);height:31cqw;aspect-ratio:2/1;touch-action:none;cursor:pointer}
+#labui{display:flex;flex-direction:column;gap:1cqw;align-items:stretch;width:17cqw}
+#labui .tb{font:inherit;font-weight:800;font-size:clamp(13px,2.2cqw,24px);padding:1.1cqw 1cqw;border-radius:1.4cqw;border:.3cqw solid #fff;background:#f4e3c8;color:#2a1a0e}
+#labui .tb.go{background:#e8872b;color:#fff}
+#labui .tb:disabled{opacity:.4}
+#labui .info{background:rgba(0,0,0,.6);border-radius:1.2cqw;padding:.9cqw 1cqw;font-weight:700;font-size:clamp(11px,1.8cqw,19px);line-height:1.5;text-align:center}
+#end .stat{background:#f4e3c8;color:#2a1a0e;border-radius:14px;padding:14px 16px;font-weight:700;line-height:1.9;text-align:left}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="stage">
+    <img id="bg" alt=""><img id="bg2" alt="">
+    <div id="world"></div>
+    <div id="layer"></div>
+    <img id="plogo" src="img/logo_prog.webp" alt="바로미의 진로 상담소">
+    <div id="hud"><div class="pc" id="p1" title="퀴즈">❓</div><div class="pc" id="p2" title="밀어 보기">🔺</div><div class="pc" id="p3" title="다리 잇기">🌉</div><button id="mute" aria-label="소리 켜기·끄기">🔊</button></div>
+    <div id="goal"></div><button class="big" id="act"></button><div id="help">방향키·WASD 또는 바닥을 눌러 이동 · 가까이 가서 말 걸기</div>
+    <div id="opts"></div>
+    <div id="panel"><div id="who"></div><div id="text"></div><div id="next">▼ 눌러서 계속</div></div>
+    <div id="title">
+      <img class="co" src="img/logo_co.webp" alt="바로교육연구소">
+      <img src="img/logo_prog.webp" alt="바로미의 진로 상담소">
+      <h1>3화 · 스파게티 면으로 사람이 건널 다리를? — 밤이의 다리</h1>
+      <p>밤이가 되어 상담소와 다리 실험실을 걸어 다니며, 직접 밀어 보고 다리를 이어요. 약 7분 · 소리를 켜면 더 재미있어요.</p>
+      <button class="big" id="start">시작하기</button>
+    </div>
+  </div>
+</div>
+<div id="end"><div class="in">
+  <div class="p3">🧩</div>
+  <h2>면 한 가닥은 약해도, 서로 이으면 버텨.<br>기댈 곳을 찾는 것도 실력이야.</h2>
+  <p>비밀은 굵기가 아니라 <b>모양</b>이었어요. 세모는 세 변의 길이가 정해지면 모양이 하나뿐이라 찌그러지지 않아요.</p>
+  <div class="stat" id="stat"></div>
+  <p id="score"></p>
+  <h2 style="font-size:19px">오늘의 미션</h2>
+  <p>동네에서 세모가 숨은 구조물 세 개를 찾아 사진으로 찍어 보세요.<br>찍었으면 체크(✓)!</p>
+  <label class="task"><input type="checkbox"><input type="text" maxlength="30" placeholder="세모를 찾은 곳 1 (예: 육교 난간)"></label>
+  <label class="task"><input type="checkbox"><input type="text" maxlength="30" placeholder="세모를 찾은 곳 2"></label>
+  <label class="task"><input type="checkbox"><input type="text" maxlength="30" placeholder="세모를 찾은 곳 3"></label>
+  <small>적은 내용은 이 기기에만 저장되고 어디에도 보내지 않아요.</small>
+  <button class="big" id="again">처음부터 다시 하기</button>
+  <p class="src">진짜 다리는 스파게티가 아니라 강철과 콘크리트로 짓습니다. 이 게임의 다리는 모양을 시험해 보는 모형이고, 실제 구조 계산을 단순하게 줄인 것입니다.<br>스파게티 다리 대회 최고 기록 443kg(다리 무게 982g): 캐나다 오카나간 칼리지 스파게티 다리 대회, 2009년</p>
+  <small>그림·목소리·음악: 애니메이션 「바로미의 진로 상담소」 3화 (AI로 제작) · 바로교육연구소</small>
+</div></div>
+<script>
+const $ = s => document.querySelector(s), layer = $('#layer'), who = $('#who'), text = $('#text'), opts = $('#opts'), next = $('#next');
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+const COLOR = { 바로미: '#5b8def', 해미: '#b48be8', 바로봇: '#7ad3e0', 밤이: '#c9b48f', 바투: '#8fa7d6' };
+let misses = 0;
+
+/* 소리 */
+let muted = localStorage.getItem('baromi-mute') === '1';
+const voice = new Audio(), bgm = new Audio('snd/bgm.mp3'); bgm.loop = true; bgm.volume = .22;
+let ac; const tone = (f, d = .15, type = 'sine', v = .15, t0 = 0) => { if (muted) return; try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + t0; o.type = type; o.frequency.value = f; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + d); } catch (e) {} };
+const sfx = { ok: () => [660, 880, 1320].forEach((f, i) => tone(f, .18, 'triangle', .16, i * .09)), no: () => { tone(200, .25, 'sawtooth', .1); tone(150, .3, 'sawtooth', .1, .12); }, tap: () => tone(520, .06, 'triangle', .1), piece: () => [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, .35, 'triangle', .17, i * .11)), fall: () => { tone(300, .1, 'square', .1); tone(90, .35, 'sawtooth', .16, .1); } };
+function speak(id) { voice.pause(); if (!id || muted) return; voice.src = 'snd/' + id + '.mp3'; voice.play().catch(() => {}); }
+function setMute(m) { muted = m; localStorage.setItem('baromi-mute', m ? '1' : '0'); $('#mute').textContent = m ? '🔇' : '🔊'; if (m) { voice.pause(); bgm.pause(); } else bgm.play().catch(() => {}); }
+$('#mute').onclick = e => { e.stopPropagation(); setMute(!muted); };
+addEventListener('keydown', e => { if (e.key === 'm' || e.key === 'M') setMute(!muted); });
+
+/* 화면 */
+let cur = '';
+function show(img) { if (!img || img === cur) return; cur = img; $('#world').style.display = img.startsWith('room') ? '' : 'none'; const a = $('#bg'), b = $('#bg2'); b.src = a.src || ''; b.style.transition = 'none'; b.style.opacity = a.src ? 1 : 0; a.src = 'img/' + img + '.webp'; requestAnimationFrame(() => { b.style.transition = ''; b.style.opacity = 0; }); }
+const preload = list => list.forEach(n => { new Image().src = 'img/' + n + '.webp'; });
+function tapAnywhere() { return new Promise(res => { const done = e => { if (e.type === 'keydown' && e.key !== ' ' && e.key !== 'Enter') return; if (e.target.closest && e.target.closest('#mute')) return; removeEventListener('keydown', done); $('#app').removeEventListener('click', done); res(); }; setTimeout(() => { addEventListener('keydown', done); $('#app').addEventListener('click', done); }, 60); }); }
+/* 대사 한 줄: 글자가 차례로 나오고, 누르면 다 보이고, 한 번 더 누르면 넘어감 */
+async function say(name, line, o = {}) {
+  if (o.img) show(o.img); opts.innerHTML = ''; who.textContent = name || ''; who.style.background = COLOR[name] || '#e8872b'; text.textContent = ''; next.style.display = 'none'; speak(o.snd);
+  let skip = false; const stop = tapAnywhere().then(() => { skip = true; });
+  for (let i = 1; i <= line.length && !skip; i++) { text.textContent = line.slice(0, i); await wait(34); }
+  text.textContent = line; if (o.hold) return;
+  next.style.display = ''; if (skip) { await wait(120); await tapAnywhere(); } else await stop; next.style.display = 'none';
+}
+function ask(name, line, choices, cls = '', snd) { /* 선택지 → 고른 번호 */
+  return new Promise(async res => { await say(name, line, { hold: true, snd }); opts.className = cls; choices.forEach((c, i) => { const b = el('button', '', c); b.onclick = e => { e.stopPropagation(); sfx.tap(); opts.innerHTML = ''; res(i); }; opts.append(b); }); });
+}
+function toast(msg, ms = 1500) { const t = el('div', 'toast', msg); layer.append(t); setTimeout(() => t.remove(), ms); }
+async function card(big, small) { voice.pause(); who.textContent = ''; text.textContent = ''; opts.innerHTML = ''; $('#panel').classList.add('off'); setTimeout(() => $('#panel').classList.remove('off'), 1900); const c = el('div', 'card', `<div>${big}<small>${small}</small></div>`); layer.append(c); sfx.ok(); await wait(1900); c.remove(); }
+async function piece(snd, img) { await say('바로봇', '삐빅! 버티는 구조 조각, 획득!', { img, snd, hold: true }); const g = el('div', 'got', '<i>🧩</i>'); layer.append(g); sfx.piece(); await wait(1900); g.remove(); }
+const step = n => { const p = $('#p' + n); p.classList.add('on'); sfx.ok(); };
+
+
+
+/* ── 실험 화면: 그림판 위에서 직접 밀고, 잇고, 추를 올린다. 물리는 '네모 칸은 밀리고 세모 칸은 안 밀린다'만 흉내 낸 단순 모형 ── */
+function labBox(ui) {
+  const box = el('div', '', `<div id="lab"><canvas id="cv" width="960" height="480"></canvas><div id="labui">${ui}</div></div>`);
+  $('#world').style.display = 'none'; layer.append(box); box.onclick = e => e.stopPropagation();
+  const cv = box.querySelector('#cv');
+  return { box, cv, g: cv.getContext('2d'), q: s => box.querySelector(s), close: () => { box.remove(); },
+    pos: e => { const r = cv.getBoundingClientRect(); return matchMedia('(orientation:portrait)').matches ? [(e.clientY - r.top) / r.height * 960, (r.right - e.clientX) / r.width * 480] : [(e.clientX - r.left) / r.width * 960, (e.clientY - r.top) / r.height * 480]; } };   // 세로로 든 폰은 화면이 돌아가 있음
+}
+const stick = (g, a, b, w = 12, c = '#e9b93b') => { g.lineCap = 'round'; g.strokeStyle = '#a97a14'; g.lineWidth = w + 3; g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke(); g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke(); };
+const ball = (g, p, r = 15) => { g.fillStyle = '#2f7fd1'; g.beginPath(); g.arc(p[0], p[1], r, 0, 7); g.fill(); g.fillStyle = 'rgba(255,255,255,.4)'; g.beginPath(); g.arc(p[0] - r * .3, p[1] - r * .3, r * .35, 0, 7); g.fill(); };
+const label = (g, t, x, y, s = 30, c = '#2a1a0e') => { g.font = `800 ${s}px "Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif`; g.fillStyle = c; g.textAlign = 'center'; g.fillText(t, x, y); };
+
+/* 2. 밀어 보기: sq 네모(밀린다) · tri 세모(안 밀린다) · sqd 네모에 비스듬한 면(안 밀린다) */
+function pushGame(kind) {
+  return new Promise(res => {
+    const NAME = { sq: '네모 틀', tri: '세모 틀', sqd: '네모 + 비스듬한 면' }[kind];
+    const L = labBox(`<div class="info">${NAME}을<br>잡고 옆으로<br>밀어 보세요</div><button class="tb go" id="pok" disabled>다음 ▶</button>`), g = L.g, LEN = 250, A = [355, 405], B = [605, 405];
+    let th = 0, on = false, x0 = 0, t0 = 0, px = 0, tried = 0, done = false, shake = 0;
+    function draw() {
+      g.clearRect(0, 0, 960, 480); g.fillStyle = '#d9cdb4'; g.fillRect(0, 422, 960, 58); label(g, NAME, 480, 58, 40);
+      if (kind === 'tri') { const C = [480 + Math.sin(shake) * 3, A[1] - 216]; stick(g, A, B); stick(g, A, C); stick(g, B, C); [A, B, C].forEach(p => ball(g, p)); }
+      else { const sx = kind === 'sqd' ? Math.sin(shake) * 3 : LEN * Math.sin(th), sy = kind === 'sqd' ? LEN : LEN * Math.cos(th), C = [A[0] + sx, A[1] - sy], D = [B[0] + sx, B[1] - sy]; stick(g, A, B); stick(g, A, C); stick(g, B, D); stick(g, C, D); if (kind === 'sqd') stick(g, A, D, 12, '#f08a3c'); [A, B, C, D].forEach(p => ball(g, p)); }
+      if (done) label(g, kind === 'sq' ? '찌그러졌다! 변의 길이는 그대로인데…' : kind === 'tri' ? '꿈쩍도 안 해요!' : '꿈쩍도 안 해요! 네모 안에 세모가 둘', 480, 108, 28, kind === 'sq' ? '#c0392b' : '#14532D');
+      else label(g, '👈 👉', 480, 108, 40);
+    }
+    const fin = () => { if (done) return; done = true; kind === 'sq' ? sfx.fall() : sfx.ok(); L.q('#pok').disabled = false; };
+    L.cv.onpointerdown = e => { e.preventDefault(); L.cv.setPointerCapture(e.pointerId); on = true; x0 = px = L.pos(e)[0]; t0 = th; };
+    L.cv.onpointermove = e => { if (!on) return; const x = L.pos(e)[0];
+      if (kind === 'sq') { th = clamp(t0 + (x - x0) / 220, -1.15, 1.15); if (Math.abs(th) > .6) fin(); }
+      else { tried += Math.abs(x - px); shake = (x - x0) / 14; if (tried > 260) fin(); }
+      px = x; draw(); };
+    L.cv.onpointerup = L.cv.onpointercancel = () => { on = false; shake = 0; draw(); };
+    L.q('#pok').onclick = e => { e.stopPropagation(); sfx.tap(); L.close(); res(); };
+    draw();
+  });
+}
+
+/* 3. 다리 잇기: thick 면을 더 묶어 굵게(그래도 추 세 개에 찌그러짐) · truss 칸마다 비스듬한 면을 덧대 세모로(다 채우면 추 열 개) */
+function bridgeGame(mode, init) {
+  return new Promise(res => {
+    const N = 5, X0 = 190, BAY = 116, YT = 210, YB = 310, truss = mode === 'truss';
+    const L = labBox(`<div class="info" id="binfo"></div>` + (truss ? `<button class="tb" id="b1">다시 놓기</button>` : `<button class="tb" id="b1">면 더 묶기</button>`) + `<button class="tb go" id="b2">추 올리기</button>`), g = L.g;
+    let thick = 1, diag = init ? init.slice() : Array(N).fill(false), n = 0, sh = 0, phase = 'build', wy = 0, msg = '';
+    const nd = () => diag.filter(Boolean).length, noodles = () => truss ? (16 + nd()) * 2 : 16 * 4 * (thick + 1);
+    const info = () => { L.q('#binfo').innerHTML = truss ? `면 ${noodles()}가닥<br>세모 칸 ${nd()}/${N}<br><small>칸을 눌러<br>면 덧대기</small>` : `면 ${noodles()}가닥<br>굵기 ${thick + 1}단계`; };
+    function nodes() {   // 네모로 남은 칸만 평행사변형으로 밀려 내려앉고, 세모가 된 칸은 모양을 지킨다
+      const br = i => truss && diag[i], dl = [0], dr = []; dr[N] = 0;
+      for (let i = 1; i <= N; i++) dl[i] = dl[i - 1] + (br(i - 1) ? 0 : 1); for (let i = N - 1; i >= 0; i--) dr[i] = dr[i + 1] + (br(i) ? 0 : 1);
+      const d = dl.map((v, i) => Math.min(v, dr[i])); for (let i = 0; i < N; i++) if (!br(i)) { const j = i < N / 2 ? i + 1 : i; d[j] = Math.max(d[j], .8); }
+      const T = [], Bn = []; for (let i = 0; i <= N; i++) { const x = X0 + i * BAY, y = YB + d[i] * 52 * sh; Bn.push([x, y]); T.push([x, y - 100]); } return [T, Bn]; }
+    function draw() {
+      g.clearRect(0, 0, 960, 480); g.fillStyle = '#e4f0f6'; g.fillRect(0, 0, 960, 480); g.fillStyle = '#7fc4e8'; g.fillRect(0, 392, 960, 88);
+      for (const s of [1, -1]) { const X = x => s > 0 ? x : 960 - x; g.fillStyle = '#9a7a52'; g.beginPath(); g.moveTo(X(0), 318); g.lineTo(X(205), 318); g.lineTo(X(262), 480); g.lineTo(X(0), 480); g.fill(); g.fillStyle = '#7fb35a'; g.beginPath(); g.moveTo(X(0), 306); g.lineTo(X(210), 306); g.lineTo(X(205), 326); g.lineTo(X(0), 326); g.fill(); }
+      const [T, Bn] = nodes(), w = truss ? 7 : 6 + 4 * thick;
+      for (let i = 0; i < N; i++) {
+        if (truss && phase === 'build' && !diag[i]) { g.setLineDash([10, 10]); g.strokeStyle = 'rgba(42,26,14,.35)'; g.lineWidth = 4; g.beginPath(); g.moveTo(Bn[i][0], Bn[i][1]); g.lineTo(T[i + 1][0], T[i + 1][1]); g.stroke(); g.setLineDash([]); label(g, '＋', (Bn[i][0] + T[i + 1][0]) / 2, (Bn[i][1] + T[i + 1][1]) / 2 + 12, 34, 'rgba(42,26,14,.55)'); }
+        if (truss && diag[i]) stick(g, Bn[i], T[i + 1], w, '#f08a3c');
+        stick(g, T[i], T[i + 1], w); stick(g, Bn[i], Bn[i + 1], w);
+      }
+      for (let i = 0; i <= N; i++) stick(g, Bn[i], T[i], w, truss && phase === 'fall' && !(diag[i] || diag[i - 1]) ? '#e05a47' : '#e9b93b');
+      const mx = (T[2][0] + T[3][0]) / 2, my = (T[2][1] + T[3][1]) / 2 - w / 2;
+      for (let k = 0; k < n; k++) { const x = mx - 26 + (k % 2) * 52 + (phase === 'fall' ? (k % 2 ? 1 : -1) * wy * .25 : 0), y = my - 21 - Math.floor(k / 2) * 21 + wy * (1 + k * .08); g.fillStyle = '#8a6a1f'; g.fillRect(x - 21, y, 42, 20); g.fillStyle = '#c9a03a'; g.fillRect(x - 19, y + 2, 38, 13); }
+      g.fillStyle = '#fffdf4'; g.strokeStyle = '#2B5CE6'; g.lineWidth = 5; g.beginPath(); g.roundRect ? g.roundRect(770, 24, 166, 70, 20) : g.rect(770, 24, 166, 70); g.fill(); g.stroke(); label(g, `추 ${n}개`, 853, 72, 38, n >= 10 ? '#e8872b' : '#1c2a5e');
+      if (msg) label(g, msg, 430, 74, 34, phase === 'ok' ? '#14532D' : '#c0392b');
+    }
+    const lock = v => { L.q('#b1').disabled = L.q('#b2').disabled = v; };
+    function fall(then) { phase = 'fall'; msg = '찌그러졌다!'; sfx.fall(); const t0 = performance.now(); (function f(t) { const u = Math.min(1, (t - t0) / 520); sh = u * u; wy = 150 * u * u; draw(); if (u < 1) requestAnimationFrame(f); else setTimeout(then, 1100); })(t0); }
+    L.cv.onpointerdown = e => { if (!truss || phase !== 'build') return; const [x, y] = L.pos(e), i = Math.floor((x - X0) / BAY); if (i < 0 || i >= N || y < YT - 40 || y > YB + 40) return; diag[i] = !diag[i]; sfx.tap(); info(); draw(); };
+    L.q('#b1').onclick = e => { e.stopPropagation(); sfx.tap(); if (truss) diag = Array(N).fill(false); else thick = Math.min(3, thick + 1); info(); draw(); };
+    L.q('#b2').onclick = e => { e.stopPropagation(); if (phase !== 'build') return; phase = 'load'; lock(true); draw();
+      const put = () => { n++; sfx.tap(); draw(); }, at = (s, f) => setTimeout(f, s * 1000), done = r => { L.close(); res(Object.assign({ noodles: noodles(), diag }, r)); };
+      if (!truss) { speak('w4'); [.3, 1.15, 2.3].forEach(s => at(s, put)); at(3.2, () => fall(() => done({ held: 2 }))); }
+      else if (nd() === N) { speak('t2'); [.3, 1.05, 2.1].forEach(s => at(s, put)); for (let k = 0; k < 7; k++) at(2.4 + k * .075, put); at(3.6, () => { phase = 'ok'; msg = '열 개! 안 무너져!'; sfx.piece(); draw(); }); at(5.6, () => done({ held: 10 })); }
+      else { const lim = 3 + nd(); for (let k = 0; k < lim; k++) at(.4 + k * .5, put); at(.4 + lim * .5, () => fall(() => done({ fail: true, held: lim - 1 }))); } };
+    info(); draw();
+  });
+}
+
+/* 벽 사진에서 세모 찾기 */
+function photos() {
+  const P = [[15.8, 26.3, '철교: 세모가 줄줄이!'], [33.1, 28.9, '송전탑: 위에서 아래까지 세모!'], [46.4, 30.8, '크레인: 긴 팔도 세모!']]; let n = 0;
+  return new Promise(res => P.forEach(([x, y, m]) => { const h = el('button', 'hot', '🔍'); h.style.cssText = `left:${x}%;top:${y}%;width:11cqw;height:11cqw`; h.onclick = e => { e.stopPropagation(); if (h.classList.contains('done')) return; h.classList.add('done'); h.textContent = '🔺'; sfx.ok(); toast(m, 1500); if (++n === P.length) setTimeout(() => { layer.innerHTML = ''; res(); }, 1100); }; layer.append(h); }));
+}
+
+/* 1. 퀴즈 */
+async function quiz() {
+  await card('퀴즈', '버티는 다리');
+  await say('바로봇', '퀴즈! 이 다리를 버티게 하려면 뭘 해야 할까?', { img: 'q1', snd: 'q1' });
+  const i = await ask('바로봇', '일, 면을 두 배로 묶는다. 이, 비스듬한 면 하나를 덧댄다!', ['1. 면을 두 배로 묶는다', '2. 비스듬한 면 하나를 덧댄다'], '', 'q1b');
+  if (i === 1) { sfx.ok(); await say('해미', '정답. 비밀은 굵기가 아니라 모양이야.', { img: 'q3', snd: 'hq' }); }
+  else { sfx.no(); misses++; await say('밤이', '일 번이요. 두꺼워야 튼튼하니까요.', { img: 'q2', snd: 'q2' }); await say('해미', '땡. 정답은 이 번. 비밀은 굵기가 아니라 모양이야.', { img: 'q3', snd: 'q3' }); }
+  step(1);
+}
+
+/* ── 걸어 다니기: 밤이를 움직여 말을 걸고 미션을 푼다 ── */
+const world = $('#world'), goal = $('#goal'), act = $('#act'), panel = $('#panel');
+const TOUCH = matchMedia('(pointer:coarse)').matches;   // 폰·태블릿에는 방향키가 없으니 안내 문구를 누르기 기준으로(2026-12-29 대표 제보)
+if (TOUCH) $('#help').textContent = '바닥을 누르면 그쪽으로 걸어가요 · 캐릭터를 누르면 말 걸기';
+const SPR = { bami: [16, '밤이'], baromi: [23, '바로미'], haemi: [21, '해미 박사'], robot: [19, '바로봇'] };
+const YR = { office: [68, 95], lab: [80, 97] }, V = 30, R = 16 / 9, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+let room = '', ents = [], me = null, busy = true, keys = {}, near = null, after = null, qi = 0;
+const SC = { office: 1, lab: .95 }, scale = y => (.8 + .38 * (y - 60) / 35) * (SC[room] || 1), cy = y => clamp(y, YR[room][0], YR[room][1]);
+function put(e) { e.el.style.left = e.x + '%'; e.el.style.top = e.y + '%'; e.el.style.zIndex = Math.round(e.y * 10); e.el.style.transform = `translate(-50%,-100%) scale(${scale(e.y)})`; e.el.style.setProperty('--f', e.face || 1); }
+function add(id, x, y, o = {}) {
+  const e = { id, x, y, face: o.face || 1, label: o.label || (SPR[id] || [])[1], verb: o.verb || '💬 ' + (SPR[id] || [])[1] + '에게 말 걸기' };
+  e.el = el('div', 'ent', (SPR[id] ? `<img src="img/s_${id}.webp" alt="${SPR[id][1]}" style="height:${SPR[id][0]}cqw">` : `<span class="spot">${o.icon}</span>`) + '<b class="mark">!</b>' + (o.me ? '' : `<span class="name">${e.label}</span>`));
+  if (o.me) e.el.classList.add('me'); else e.el.onclick = ev => { ev.stopPropagation(); if (busy) return; goTo(clamp(e.x + (me.x < e.x ? -8 : 8), 4, 96), cy(e.y + 1), () => interact(e)); };
+  world.append(e.el); put(e); if (!o.me) ents.push(e); return e;
+}
+const SETUP = {
+  office: () => { add('baromi', 26, 75); if (qi < 1) { add('haemi', 46, 71, { face: -1 }); } add('robot', 66, 76, { face: -1 }); add('door', 93, 69, { icon: '🚪', label: '문', verb: '🚪 문 열고 나가기' }); if (qi >= 9) add('guest', 80, 72, { icon: '🐧', label: '새 손님', verb: '🐧 새 손님에게 가 보기' }); },
+  lab: () => { add('baromi', 13, 87); add('haemi', 27, 83); add('photos', 43, 81, { icon: '🖼️', label: '벽 사진', verb: '🖼️ 벽 사진 살펴보기' }); add('robot', 57, 85, { face: -1 }); add('table', 78, 83, { icon: '🌉', label: '작업대', verb: '🌉 작업대에서 다리 놓기' }); add('door', 96, 90, { icon: '🚪', label: '문', verb: '🚪 상담소로 돌아가기' }); }
+};
+function setRoom(r, x, y) { room = r; world.innerHTML = ''; ents = []; SETUP[r](); me = add('bami', x, y, { me: 1 }); marks(); }
+function marks() { ents.forEach(e => e.el.classList.toggle('target', !!Q[qi] && e.id === Q[qi].target)); goal.textContent = Q[qi] ? '🎯 ' + Q[qi].text : ''; }
+function goTo(x, y, fn) { me.tx = x; me.ty = y; after = fn || null; }
+function resume() { voice.pause(); cur = ''; show(room === 'office' ? 'room1' : 'room3'); who.textContent = ''; text.textContent = ''; opts.innerHTML = ''; panel.classList.add('off'); goal.style.display = 'block'; $('#help').style.display = 'block'; marks(); busy = false; }
+async function interact(e) {
+  if (busy) return; const q = Q[qi];
+  if (!q || e.id !== q.target) { toast('지금은: ' + (q ? q.text : ''), 1800); return; }
+  busy = true; near = null; act.style.display = 'none'; goal.style.display = 'none'; $('#help').style.display = 'none'; panel.classList.remove('off'); me.el.classList.remove('walk');
+  await q.run(); qi++; if (Q[qi]) { if (q.then) q.then(); else setRoom(room, me.x, me.y); resume(); }
+}
+function stagePos(ev) { const r = $('#stage').getBoundingClientRect(); return matchMedia('(orientation:portrait)').matches ? [(ev.clientY - r.top) / r.height * 100, (r.right - ev.clientX) / r.width * 100] : [(ev.clientX - r.left) / r.width * 100, (ev.clientY - r.top) / r.height * 100]; }
+world.onclick = ev => { if (busy) return; const [x, y] = stagePos(ev); goTo(clamp(x, 4, 96), cy(y)); };
+act.onclick = ev => { ev.stopPropagation(); if (near) interact(near); };
+addEventListener('keydown', e => { keys[e.key.length === 1 ? e.key.toLowerCase() : e.key] = 1; if (!busy && near && (e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); interact(near); } });
+addEventListener('keyup', e => { keys[e.key.length === 1 ? e.key.toLowerCase() : e.key] = 0; });
+let lastT = 0;
+function tick(t) {
+  const dt = Math.min(.05, (t - lastT) / 1000); lastT = t;
+  if (!busy && me) {
+    let dx = (keys.ArrowRight || keys.d ? 1 : 0) - (keys.ArrowLeft || keys.a ? 1 : 0), dy = (keys.ArrowDown || keys.s ? 1 : 0) - (keys.ArrowUp || keys.w ? 1 : 0);
+    if (dx || dy) { me.tx = null; after = null; }
+    else if (me.tx != null) { const ex = me.tx - me.x, ey = (me.ty - me.y) / R, d = Math.hypot(ex, ey); if (d < .8) { me.tx = null; const f = after; after = null; if (f) f(); } else { dx = ex / d; dy = ey / d; } }
+    const mv = !!(dx || dy); if (mv) { const n = Math.hypot(dx, dy); me.x = clamp(me.x + dx / n * V * dt, 4, 96); me.y = cy(me.y + dy / n * V * R * dt * .8); if (Math.abs(dx) > .15) me.face = dx > 0 ? 1 : -1; put(me); }
+    me.el.classList.toggle('walk', mv);
+    let best = null, bd = 13; for (const e of ents) { const d = Math.hypot(e.x - me.x, (e.y - me.y) / R); if (d < bd) { bd = d; best = e; } }
+    if (!busy && best !== near) { near = best; act.style.display = near ? 'block' : 'none'; if (near) act.textContent = near.verb; }   // 도착하자마자 대화가 시작됐으면(busy) 말 걸기 단추를 다시 띄우지 않는다
+  }
+  requestAnimationFrame(tick);
+}
+
+/* 미션 */
+let first = { noodles: 128 }, last = { noodles: 42 };
+async function introM() {
+  await say('밤이', '저는요... 약해서 금방 무너져요.', { img: 'h0', snd: 'h0' });
+  await say('바로미', '무너진다고? 일단 들어와서 얘기해 보자.', { img: 'a1', snd: 'a1' });
+  await say('바로봇', '삐빅! 가시에 국수가 꽂혔어!', { img: 'a2', snd: 'a2' });
+  await say('밤이', '스파게티 다리 대회에 나갔는데요. 제 다리만 추 세 개에 무너졌어요.', { img: 'a3', snd: 'a3' });
+  await say('밤이', '면을 제일 많이 썼는데도요. 저를 닮아서 약한가 봐요.', { img: 'a4', snd: 'a4' });
+  await say('바로미', '약한 건지, 모양 탓인지. 오늘 하루, 다리 놓는 사람이 돼서 확인해 볼까?', { img: 'a5', snd: 'a5' });
+  await say('', TOUCH ? '이제 밤이를 직접 움직여 보세요. 바닥을 누르면 그쪽으로 걸어가고, 캐릭터나 물건을 누르면 다가가요.' : '이제 밤이를 직접 움직여 보세요. 바닥을 누르거나 방향키로 걷고, 가까이 가면 말을 걸 수 있어요.', { img: 'a5' });
+}
+const Q = [
+  { target: 'door', text: '문으로 나가 다리 실험실에 가 보자', run: async () => { preload(['room3', 'w1', 'w2', 'w3', 'w5', 'q1', 'q2', 'q3']); await card('다리 실험실', '토목공학기술자의 하루');
+      await say('바로미', '오늘 너는 토목공학기술자야. 끊어진 이 개울에 다리를 놓아 줘.', { img: 'w1', snd: 'w1' }); await say('해미', '참고로 진짜 다리는 강철과 콘크리트로 지어. 스파게티는 모양을 시험하는 모형이야.', { img: 'w2', snd: 'w2' }); }, then: () => setRoom('lab', 68, 95) },
+  { target: 'table', text: '작업대로 가서 다리를 놓고 추를 올려 보자', run: async () => { await say('밤이', '이번엔 면을 더 두껍게 묶을게요. 이러면 안 무너지겠죠?', { img: 'w3', snd: 'w3' });
+      await say('', '면을 더 묶어 굵게 만든 다음, 추를 올려 보세요.', { img: 'room3', hold: true }); first = await bridgeGame('thick');
+      await say('밤이', '또 찌그러졌어요. 더 두껍게 했는데...', { img: 'w5', snd: 'w5' }); } },
+  { target: 'robot', text: '바로봇에게 말을 걸어 퀴즈를 풀자', run: quiz },
+  { target: 'haemi', text: '해미 박사에게 가서 네모와 세모를 밀어 보자', run: async () => { preload(['p1', 'p2', 'p3', 'p4']);
+      await say('해미', '말로만 들으면 모르지. 네모 틀을 옆으로 밀어 봐.', { img: 'p1', snd: 'g1', hold: true }); await pushGame('sq');
+      await say('해미', '네모는 변의 길이가 그대로여도, 밀면 이렇게 찌그러져.', { img: 'p1', snd: 'p1' });
+      await say('해미', '이번엔 세모 틀이야. 똑같이 밀어 봐.', { img: 'p2', snd: 'g2', hold: true }); await pushGame('tri');
+      await say('밤이', '어? 진짜 안 움직여요. 이거... 수학 시간에 배운 건데!', { img: 'p3', snd: 'p3' });
+      await say('해미', '세모는 달라. 세 변의 길이가 정해지면 모양이 딱 하나뿐이거든.', { img: 'p2', snd: 'p2' });
+      await say('해미', '그럼 네모에 비스듬한 면을 하나 덧대면 어떻게 될까?', { img: 'p2', snd: 'g3', hold: true }); await pushGame('sqd');
+      await say('밤이', '네모 안에 세모가 두 개 생겼어요!', { img: 'p3', snd: 'g7' }); step(2); } },
+  { target: 'photos', text: '벽에 걸린 사진에서 세모를 찾아보자', run: async () => { await say('바로미', '벽에 걸린 사진 세 장에서 세모를 찾아 눌러 봐.', { img: 'p4', snd: 'g4', hold: true }); await photos();
+      await say('바로미', '철교에도, 송전탑에도, 크레인에도 세모가 숨어 있어.', { img: 'p4', snd: 'p4' }); } },
+  { target: 'table', text: '작업대로 가서 세모로 다리를 이어 보자', run: async () => { preload(['t1', 't3', 't4', 't5', 'e1', 'e2', 'e3', 'e4']);
+      await say('밤이', '면을 반만 쓰고, 세모로 이어 볼게요.', { img: 't1', snd: 't1' });
+      await say('해미', '칸마다 비스듬한 면을 하나씩 덧대서, 세모로 만들어 봐.', { img: 'room3', snd: 'g5', hold: true });
+      for (let d = null; ;) { const r = await bridgeGame('truss', d); if (!r.fail) { last = r; break; } misses++; d = r.diag;
+        await say('바로봇', '삐! 네모로 남은 칸부터 찌그러졌어!', { img: 'room3', snd: 'g6' }); await say('', `추 ${r.held}개까지 버텼어요. 네모로 남은 칸을 눌러 비스듬한 면을 덧대 보세요.`, { img: 'room3', hold: true }); }
+      await say('밤이', '면을 덜 썼는데 더 버텨요!', { img: 't3', snd: 't3' });
+      await say('바로봇', '삐빅! 대회 최고 기록은 사백사십삼 킬로그램! 어른 여섯 명 무게야!', { img: 't4', snd: 't4' });
+      await say('', '스파게티 다리 대회 최고 기록 443kg(다리 무게 982g) · 출처: 캐나다 오카나간 칼리지 스파게티 다리 대회, 2009년', { img: 't4' });
+      await say('해미', '무겁게 쌓는 사람인 줄 알았더니, 힘이 갈 길을 그리는 사람이네.', { img: 't5', snd: 't5' }); step(3); } },
+  { target: 'baromi', text: '바로미에게 말을 걸어 보자', run: async () => { await say('밤이', '그럼 저도... 약한 게 아니에요?', { img: 'e1', snd: 'e1' });
+      await say('바로미', '면 한 가닥은 약해도 서로 이으면 버텨. 기댈 곳을 찾는 것도 실력이야.', { img: 'e2', snd: 'e2' }); await say('밤이', '...기대도 되는 거였네요.', { img: 'e3', snd: 'e3' }); await piece('e4', 'e4'); } },
+  { target: 'door', text: '문으로 나가 상담소로 돌아가자', run: async () => { preload(['room1', 'm1', 'm2', 'm3']); await card('상담소', '오늘의 미션'); }, then: () => setRoom('office', 84, 84) },
+  { target: 'baromi', text: '바로미에게 오늘의 미션을 듣자', run: async () => { await say('바로미', '오늘의 미션! 동네에서 세모가 숨은 구조물 세 개를 찾아서 사진으로 찍어 봐!', { img: 'm1', snd: 'm1' }); await say('바로봇', '삐빅! 다음 손님 도착!', { img: 'm2', snd: 'm2' }); } },
+  { target: 'guest', text: '문 앞에 온 새 손님에게 가 보자', run: async () => { await say('바투', '저기요... 발표만 하면 아무도 저를 기억 못 해요.', { img: 'm3', snd: 'm3' });
+      voice.pause(); $('#stat').innerHTML = `처음 다리 · 굵게 묶음: 면 ${first.noodles}가닥 → 추 3개에 찌그러짐<br>세모 다리: 면 ${last.noodles}가닥 → <b>추 10개</b>`;
+      $('#score').textContent = misses ? `다시 해 본 횟수: ${misses}번 — 무너뜨려 보고 고치는 것도 기술자의 일이에요.` : '한 번도 헤매지 않았어요. 힘이 갈 길이 보이는 사람!'; $('#end').style.display = 'block'; sfx.piece(); } }
+];
+async function story() {
+  misses = 0; qi = 0; busy = true; world.innerHTML = ''; panel.classList.remove('off'); goal.style.display = 'none'; for (let i = 1; i <= 3; i++) $('#p' + i).classList.remove('on');
+  preload(['a1', 'a2', 'a3', 'a4', 'a5', 'room1']);
+  await introM(); room = 'office'; setRoom('office', 80, 90); resume();
+}
+requestAnimationFrame(tick);
+
+/* 미션 메모: 이 기기에만 저장 */
+const notes = JSON.parse(localStorage.getItem('baromi-ep3-notes') || '{"t":["","",""],"c":[]}'), tin = [...document.querySelectorAll('#end .task input[type=text]')], cin = [...document.querySelectorAll('#end .task input[type=checkbox]')];
+const saveNotes = () => localStorage.setItem('baromi-ep3-notes', JSON.stringify({ t: tin.map(i => i.value), c: cin.map(c => c.checked) }));
+tin.forEach((i, n) => { i.value = notes.t[n] || ''; i.oninput = saveNotes; }); cin.forEach((c, n) => { c.checked = !!(notes.c || [])[n]; c.onchange = saveNotes; });
+$('#again').onclick = () => { $('#end').style.display = 'none'; story(); };
+$('#mute').textContent = muted ? '🔇' : '🔊';
+$('#start').onclick = () => { $('#title').remove(); if (!muted) bgm.play().catch(() => {}); story(); };
+document.addEventListener('visibilitychange', () => { if (document.hidden) { bgm.pause(); voice.pause(); } else if (!muted && !$('#title')) bgm.play().catch(() => {}); });
+</script>
+</body>
+</html>
