@@ -83,10 +83,20 @@ button{font:inherit;color:inherit;cursor:pointer;border:0}
 #tcard{background:#fff;color:#2a1a0e;border-radius:2cqw;padding:1.3cqw 3cqw;font-weight:800;font-size:clamp(13px,2.8cqw,30px);box-shadow:0 1cqw 3cqw rgba(0,0,0,.5);min-width:46cqw;text-align:center;border:.35cqw solid #e8872b}
 #tcard small{display:block;font-weight:600;font-size:clamp(10px,1.5cqw,16px);opacity:.6}
 #bins{display:grid;grid-template-columns:repeat(3,1fr);gap:1.6cqw;width:100%}
-.bin{background:#f4e3c8;color:#2a1a0e;border-radius:1.8cqw;border:.3cqw solid #fff;padding:1cqw;height:19cqw;display:flex;flex-direction:column;gap:.5cqw;font-weight:800;font-size:clamp(12px,2.2cqw,24px);box-shadow:0 .5cqw 0 #b98b52;overflow:hidden}
+.bin{background:#f4e3c8;color:#2a1a0e;border-radius:1.8cqw;border:.3cqw solid #fff;padding:.9cqw;height:20.5cqw;display:flex;flex-direction:column;justify-content:center;gap:.4cqw;font-weight:800;font-size:clamp(16px,3.3cqw,36px);box-shadow:0 .5cqw 0 #b98b52;overflow:hidden}
+.bin:has(i){justify-content:flex-start;font-size:clamp(13px,2.4cqw,26px)}   /* 일이 담기면 제목은 위로 */
 .bin:active{transform:translateY(2px)}
-.bin i{font-style:normal;font-weight:600;font-size:clamp(9px,1.45cqw,15px);background:#fff;border-radius:.8cqw;padding:.3cqw .8cqw;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bin i{font-style:normal;font-weight:600;font-size:clamp(11px,1.75cqw,19px);background:#fff;border-radius:.8cqw;padding:.2cqw .8cqw;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .wait .bin{pointer-events:none;opacity:.65}
+#draw{position:absolute;inset:0;background:rgba(20,12,6,.6);display:flex;align-items:flex-start;justify-content:center;gap:1.6cqw;padding:7.4cqw 3cqw 0}
+#pad{background:#fffdf6;border-radius:1.4cqw;border:.4cqw solid #e8872b;box-shadow:0 1cqw 3cqw rgba(0,0,0,.5);height:31cqw;aspect-ratio:4/3;touch-action:none;cursor:crosshair}
+#tools{display:flex;flex-direction:column;gap:1cqw;align-items:stretch}
+#tools .sw{width:6cqw;height:4.2cqw;border-radius:1.2cqw;border:.4cqw solid #fff;align-self:center;opacity:.7}
+#tools .sw.on{opacity:1;outline:.4cqw solid #e8872b}
+#tools .tb{font:inherit;font-weight:800;font-size:clamp(13px,2.2cqw,24px);padding:1cqw 1.6cqw;border-radius:1.4cqw;border:.3cqw solid #fff;background:#f4e3c8;color:#2a1a0e}
+#tools #ok{background:#e8872b;color:#fff}
+.art{position:absolute;right:3cqw;top:9cqw;width:22cqw;background:#fff;padding:.7cqw .7cqw .3cqw;border-radius:.8cqw;box-shadow:0 1cqw 3cqw rgba(0,0,0,.55);transform:rotate(3deg);text-align:center;color:#2a1a0e;font-weight:800;font-size:clamp(10px,1.5cqw,16px);animation:fade .5s}
+.art img{width:100%;display:block;border-radius:.4cqw}
 #end .task{display:flex;gap:8px;align-items:center}
 #end input[type=checkbox]{width:26px;height:26px;accent-color:#e8872b;flex:none}
 #end .src{font-size:13px;opacity:.7;line-height:1.6;text-align:left}
@@ -202,6 +212,22 @@ async function pick(q, qs, img, choices, ans, wrong, hint, hs) {
 /* 3. 일 쪼개기: 일마다 누가 할지 나눠 나만의 묶음 싸기. 두 가지 일만 AI 혼자에게는 못 맡김 */
 const TASKS = [['🔎', '콩이의 무서운 밤 이야기 듣기', 1], ['🎨', '밤하늘 배경 색칠하기', 0], ['🧵', '어떤 이야기를 책에 넣을지 정하기', 2], ['✏️', '맞춤법 틀린 곳 찾기', 0], ['📐', '글자 크기와 쪽 배치 맞추기', 0], ['📖', '콩이에게 소리 내어 읽어 주기', 0]];
 const BINS = ['🤖 AI에게 맡긴다', '🤝 AI와 같이 한다', '✋ 내가 한다'];
+let myArt = '';
+function drawPad() {   // 손가락·마우스로 직접 그리기. 그림은 이 기기 화면에서만 쓰고 어디에도 보내거나 저장하지 않는다(2026-12-29 대표 요청)
+  return new Promise(res => {
+    const box = el('div', '', `<div id="draw"><canvas id="pad" width="800" height="600"></canvas><div id="tools">${['#2a1a0e', '#2B5CE6', '#e8872b', '#2e8b57'].map((c, i) => `<button class="sw${i ? '' : ' on'}" data-c="${c}" style="background:${c}" aria-label="색 ${i + 1}"></button>`).join('')}<button class="tb" id="clr">지우기</button><button class="tb" id="ok">다 그렸어요</button></div></div>`);
+    $('#world').style.display = 'none';   // 캐릭터가 그림판 위에 겹쳐 손가락을 가로채지 않게
+    layer.append(box); const cv = box.querySelector('#pad'), g = cv.getContext('2d'); g.lineCap = g.lineJoin = 'round'; g.lineWidth = 9; g.strokeStyle = '#2a1a0e'; let on = false, used = false;
+    const pos = e => { const r = cv.getBoundingClientRect(); return matchMedia('(orientation:portrait)').matches ? [(e.clientY - r.top) / r.height * 800, (r.right - e.clientX) / r.width * 600] : [(e.clientX - r.left) / r.width * 800, (e.clientY - r.top) / r.height * 600]; };   // 세로로 든 폰은 화면이 돌아가 있음(stagePos와 같은 식)
+    cv.onpointerdown = e => { e.preventDefault(); cv.setPointerCapture(e.pointerId); on = used = true; const [x, y] = pos(e); g.beginPath(); g.moveTo(x, y); g.lineTo(x + .1, y + .1); g.stroke(); };
+    cv.onpointermove = e => { if (!on) return; const [x, y] = pos(e); g.lineTo(x, y); g.stroke(); };
+    cv.onpointerup = cv.onpointercancel = () => { on = false; };
+    box.onclick = e => e.stopPropagation();
+    box.querySelectorAll('.sw').forEach(b => b.onclick = e => { e.stopPropagation(); box.querySelectorAll('.sw').forEach(x => x.classList.toggle('on', x === b)); g.strokeStyle = b.dataset.c; });
+    box.querySelector('#clr').onclick = e => { e.stopPropagation(); sfx.tap(); g.clearRect(0, 0, 800, 600); used = false; };
+    box.querySelector('#ok').onclick = e => { e.stopPropagation(); sfx.ok(); let art = ''; if (used) { const o = document.createElement('canvas'); o.width = 800; o.height = 600; const c = o.getContext('2d'); c.fillStyle = '#fffdf6'; c.fillRect(0, 0, 800, 600); c.drawImage(cv, 0, 0); art = o.toDataURL('image/jpeg', .85); } box.remove(); $('#world').style.display = ''; res(art); };
+  });
+}
 let bundle = [[], [], []];
 async function split() {
   await card('직업 쪼개기', '일의 묶음'); $('#world').style.display = 'none';
@@ -300,8 +326,9 @@ const Q = [
       await say('노을', '콩이의 밤은 어떻게 생겼는데?', { img: 'l5', snd: 'l5' }); await say('콩이', '불을 끄면요, 옷걸이가 키 큰 아저씨로 변해요.', { img: 'l6', snd: 'l6' }); } },
   { target: 'sketch', text: '스케치북으로 가서 콩이의 이야기를 그리자', run: async () => {
       await pick('콩이가 들려준 이야기를 그림책에 어떻게 담을까?', 'g2', 'l6', ['“그건 그냥 옷걸이야. 아저씨는 없어.”', '“이 아저씨, 사실은 네 외투를 들고 밤새 벌서는 중이야.”', '“무서운 아저씨는 책에서 빼 버리자.”'], 1, { 0: ['알아요... 그래도 밤에는 아저씨로 보여요.', 'x3'], 2: ['그럼 내 이야기가 없어지잖아요.', 'x4'] }, '들은 이야기를 버리지 말고, 다르게 보여 줘 봐.', 'hy');
-      [700, 900, 800, 1000].forEach((f, i) => tone(f, .08, 'triangle', .08, i * .14)); await say('', '쓱쓱… 외투를 들고 벌서는 옷걸이 아저씨를 그렸어요. 콩이에게 보여 주러 가요.', { img: 'room2' }); } },
-  { target: 'kong', text: '콩이에게 그림을 보여 주자', run: async () => { await say('노을', '이 아저씨, 사실은 네 외투를 들고 밤새 벌서는 중이야.', { img: 'l7', snd: 'l7' }); await say('콩이', '푸하하! 팔 아프겠다!', { img: 'l8', snd: 'l8' }); await say('바로봇', '삐... 그건 내가 몰랐던 이야기야.', { img: 'l9', snd: 'l9' }); step(2); } },
+      await say('', '이제 직접 그려 볼까요? 외투를 들고 밤새 벌서는 옷걸이 아저씨를 그리고, 다 그렸으면 주황 단추를 눌러요.', { img: 'room2', hold: true }); myArt = await drawPad();
+      [700, 900, 800, 1000].forEach((f, i) => tone(f, .08, 'triangle', .08, i * .14)); await say('', myArt ? '쓱쓱… 옷걸이 아저씨 완성! 콩이에게 보여 주러 가요.' : '쓱쓱… 외투를 들고 벌서는 옷걸이 아저씨를 그렸어요. 콩이에게 보여 주러 가요.', { img: 'room2' }); } },
+  { target: 'kong', text: '콩이에게 그림을 보여 주자', run: async () => { if (myArt) layer.append(el('div', 'art', `<img src="${myArt}" alt="내가 그린 그림">내가 그린 그림`)); await say('노을', '이 아저씨, 사실은 네 외투를 들고 밤새 벌서는 중이야.', { img: 'l7', snd: 'l7' }); await say('콩이', '푸하하! 팔 아프겠다!', { img: 'l8', snd: 'l8' }); await say('바로봇', '삐... 그건 내가 몰랐던 이야기야.', { img: 'l9', snd: 'l9' }); layer.querySelectorAll('.art').forEach(a => a.remove()); step(2); } },
   { target: 'door', text: '문으로 나가 상담소로 돌아가자', run: async () => { preload(['room1', 'o1', 'o2', 'o3', 'o4', 'o5', 'o6', 'o7', 'o8', 'm1', 'm3']); await card('상담소', '직업을 쪼개 보면'); }, then: () => setRoom('office', 84, 84) },
   { target: 'haemi', text: '해미 박사에게 말을 걸어 일을 쪼개 보자', run: split },
   { target: 'baromi', text: '바로미에게 오늘의 미션을 듣자', run: async () => { await say('바로미', '오늘의 미션! 관심 있는 직업을 할 일 다섯 개로 쪼개 봐. 꼭 내가 하고 싶은 일에는 동그라미!', { img: 'm1', snd: 'm1' }); await say('바로봇', '삐빅! 다음 손님 도착!', { img: 'o8', snd: 'm2' }); } },
