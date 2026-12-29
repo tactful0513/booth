@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>바로미의 진로 상담소 2화 · 노을의 하루(탐험판)</title>
+<meta name="description" content="애니메이션 「바로미의 진로 상담소」 2화처럼 그림책 작가의 하루를 살아 보고, 일을 쪼개 나만의 묶음을 싸 보는 게임">
+<meta property="og:title" content="바로미의 진로 상담소 2화 · 일 쪼개 보기">
+<meta property="og:description" content="AI가 내 직업을 뺏을까? 퀴즈를 풀고, 이야기를 듣고, 일을 나눠 보세요.">
+<meta property="og:image" content="https://tactful0513.github.io/booth/baromi-ep2/img/l7.webp">
+<style>
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:#1c130d;color:#fff;font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;overflow:hidden;touch-action:manipulation}
+button{font:inherit;color:inherit;cursor:pointer;border:0}
+#app{--w:min(100vw,calc(100dvh*16/9));position:fixed;left:0;top:0;width:100vw;height:100dvh;display:grid;place-items:center;background:#000}
+@media (orientation:portrait){ /* 세로로 든 폰: 화면을 통째로 돌려 가로로 보여 줌 */
+ #app{--w:min(100dvh,calc(100vw*16/9));width:100dvh;height:100vw;transform-origin:0 0;transform:rotate(90deg) translateY(-100%)}
+}
+#stage{position:relative;width:var(--w);aspect-ratio:16/9;overflow:hidden;background:#000;container-type:inline-size}
+#bg,#bg2{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .45s}
+#bg2{opacity:0}
+#layer{position:absolute;inset:0}
+#hud{position:absolute;right:2cqw;top:2cqw;display:flex;gap:1cqw;align-items:center;z-index:8}
+.pc{min-width:26px;min-height:26px;width:5cqw;height:5cqw;border-radius:1.2cqw;background:rgba(0,0,0,.45);display:grid;place-items:center;font-size:max(2.8cqw,15px);filter:grayscale(1) brightness(.6);transition:.4s}
+.pc.on{filter:none;background:rgba(255,255,255,.92);transform:scale(1.08)}
+#mute{width:5cqw;height:5cqw;min-width:30px;min-height:30px;border-radius:50%;background:rgba(0,0,0,.5);font-size:max(2.4cqw,14px)}
+#plogo{position:absolute;left:2cqw;top:2cqw;width:15cqw;z-index:5;pointer-events:none}
+/* 대사 상자: 장면 아래쪽에 겹쳐 놓음 */
+#panel{position:absolute;left:3cqw;right:3cqw;bottom:2.5cqw;min-height:13.5cqw;background:linear-gradient(rgba(44,28,16,.88),rgba(24,15,9,.93));border:.35cqw solid #e8872b;border-radius:2cqw;padding:2.6cqw 3cqw 2cqw;z-index:6;box-shadow:0 1cqw 3cqw rgba(0,0,0,.5)}
+#panel.off{display:none}
+#who{position:absolute;left:2.4cqw;top:-2cqw;font-weight:800;font-size:clamp(12px,2.3cqw,24px);padding:.5cqw 2.2cqw;border-radius:99px;background:#e8872b;color:#201208;border:.3cqw solid #fff}
+#who:empty{display:none}
+#text{font-size:clamp(13px,2.7cqw,30px);line-height:1.5;white-space:pre-wrap;word-break:keep-all;text-shadow:0 1px 3px #000}
+#next{position:absolute;right:2.4cqw;bottom:1cqw;font-size:clamp(10px,1.7cqw,18px);opacity:.75;animation:bob 1s infinite}
+@keyframes bob{50%{transform:translateY(4px)}}
+/* 선택 버튼: 장면 한가운데 */
+#opts{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);width:min(74cqw,100%);display:grid;gap:1.4cqw;z-index:7}
+#opts:empty{display:none}
+#opts button,.big{background:#f4e3c8;color:#2a1a0e;border-radius:1.8cqw;padding:1.5cqw 2.4cqw;font-weight:700;font-size:clamp(12px,2.4cqw,26px);text-align:left;box-shadow:0 .5cqw 0 #b98b52,0 1cqw 3cqw rgba(0,0,0,.45);border:.3cqw solid #fff}
+#opts button:active,.big:active{transform:translateY(2px)}
+#opts button.on{background:#ffd27a;border-color:#e8872b}
+#opts.two{grid-template-columns:1fr 1fr;width:60cqw}
+#opts.two button:nth-child(3){grid-column:1/-1;text-align:center}
+#opts.side{left:auto;right:2cqw;top:41%;transform:translateY(-50%);width:23cqw;gap:1cqw}
+#opts.side button{padding:1.1cqw 1.2cqw;font-size:clamp(11px,1.9cqw,20px)}
+.big,#opts button.big{background:#e8872b;color:#201208;text-align:center;box-shadow:0 .5cqw 0 #9c5512,0 1cqw 3cqw rgba(0,0,0,.45)}
+/* 누를 곳 */
+.hot{position:absolute;transform:translate(-50%,-50%);border-radius:50%;background:rgba(255,255,255,.12);border:.5cqw solid #fff;animation:pulse 1.2s infinite;color:#fff;font-weight:800;font-size:max(2.6cqw,12px);display:grid;place-items:center;text-shadow:0 1px 4px #000}
+.hot.lock{animation:none;opacity:.45;border-style:dashed}
+.hot.done{animation:none;border-color:#7dffa0;background:rgba(40,160,80,.35)}
+@keyframes pulse{50%{box-shadow:0 0 0 2.5cqw rgba(255,255,255,0);background:rgba(255,255,255,.3)}0%{box-shadow:0 0 0 0 rgba(255,255,255,.6)}}
+.half{position:absolute;top:0;bottom:0;width:50%;background:transparent;display:flex;align-items:flex-start;justify-content:center;padding-top:9cqw}
+.half span{background:rgba(0,0,0,.65);padding:1cqw 2.4cqw;border-radius:99px;font-weight:800;font-size:max(3cqw,13px);border:.4cqw solid #fff;animation:bob 1s infinite}
+.card{position:absolute;inset:0;display:grid;place-items:center;background:rgba(20,12,6,.78);text-align:center;font-weight:900;font-size:6cqw;line-height:1.4;animation:fade .5s}
+.card small{display:block;font-size:3cqw;font-weight:600;opacity:.85}
+@keyframes fade{from{opacity:0}}
+.toast{position:absolute;left:50%;top:14%;transform:translateX(-50%);background:rgba(0,0,0,.78);padding:1.2cqw 3cqw;border-radius:99px;font-size:max(2.8cqw,13px);font-weight:700;white-space:nowrap;animation:fade .3s;z-index:6}
+.got{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
+.got i{font-style:normal;font-size:26cqw;animation:got 1.3s cubic-bezier(.2,1.6,.4,1) both;filter:drop-shadow(0 0 5cqw #fff)}
+@keyframes got{from{transform:scale(0) rotate(-200deg)}60%{transform:scale(1.15)}to{transform:scale(1)}}
+/* 끝 화면 */
+#end{position:absolute;inset:0;background:#241710;overflow:auto;padding:20px 18px calc(20px + env(safe-area-inset-bottom));display:none;z-index:20}
+#end .in{max-width:520px;margin:0 auto;display:flex;flex-direction:column;gap:14px;text-align:center}
+#end h2{font-size:24px;line-height:1.4}
+#end .p3{font-size:54px;letter-spacing:8px}
+#end ul{list-style:none;padding:0;text-align:left;background:#f4e3c8;color:#2a1a0e;border-radius:14px;padding:14px 16px;font-weight:600;line-height:1.9}
+#end label{display:flex;gap:8px;align-items:center;text-align:left}
+#end input[type=text]{flex:1;width:100%;min-width:0;font:inherit;padding:11px 12px;border-radius:12px;border:2px solid #b98b52;background:#fff;color:#222}
+#end input[type=radio]{width:26px;height:26px;accent-color:#e8872b;flex:none}
+#end p{line-height:1.6;opacity:.9}
+#end small{opacity:.6;line-height:1.6}
+#title{position:absolute;inset:0;z-index:30;background:#000 url(img/l7.webp) center/cover;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:1.6cqw;padding:3cqw;text-align:center}
+#title::before{content:"";position:absolute;inset:0;background:linear-gradient(transparent 30%,rgba(20,12,6,.92) 78%)}
+#title>*{position:relative}
+#title img{width:30cqw}
+#title .co{width:14cqw;position:absolute;right:2cqw;top:2cqw}
+#title h1{font-size:clamp(16px,3.6cqw,40px);line-height:1.3}
+#title p{opacity:.9;line-height:1.45;font-size:clamp(12px,2.1cqw,22px)}
+#title .big{font-size:clamp(15px,2.8cqw,30px);padding:1.4cqw 6cqw;border:.3cqw solid #fff}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+/* 일 나누기 */
+#sort{position:absolute;inset:0;background:rgba(20,12,6,.5);display:flex;flex-direction:column;align-items:center;gap:1.4cqw;padding:8.5cqw 3cqw 0}
+#tcard{background:#fff;color:#2a1a0e;border-radius:2cqw;padding:1.3cqw 3cqw;font-weight:800;font-size:clamp(13px,2.8cqw,30px);box-shadow:0 1cqw 3cqw rgba(0,0,0,.5);min-width:46cqw;text-align:center;border:.35cqw solid #e8872b}
+#tcard small{display:block;font-weight:600;font-size:clamp(10px,1.5cqw,16px);opacity:.6}
+#bins{display:grid;grid-template-columns:repeat(3,1fr);gap:1.6cqw;width:100%}
+.bin{background:#f4e3c8;color:#2a1a0e;border-radius:1.8cqw;border:.3cqw solid #fff;padding:1cqw;height:19cqw;display:flex;flex-direction:column;gap:.5cqw;font-weight:800;font-size:clamp(12px,2.2cqw,24px);box-shadow:0 .5cqw 0 #b98b52;overflow:hidden}
+.bin:active{transform:translateY(2px)}
+.bin i{font-style:normal;font-weight:600;font-size:clamp(9px,1.45cqw,15px);background:#fff;border-radius:.8cqw;padding:.3cqw .8cqw;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wait .bin{pointer-events:none;opacity:.65}
+#end .task{display:flex;gap:8px;align-items:center}
+#end input[type=checkbox]{width:26px;height:26px;accent-color:#e8872b;flex:none}
+#end .src{font-size:13px;opacity:.7;line-height:1.6;text-align:left}
+/* 걸어 다니기 */
+#world{position:absolute;inset:0;z-index:2;overflow:hidden;cursor:pointer}
+.ent{position:absolute;transform:translate(-50%,-100%);transform-origin:50% 100%;pointer-events:auto;line-height:0}
+.ent img{display:block;transform:scaleX(var(--f,1));filter:drop-shadow(0 .6cqw .5cqw rgba(0,0,0,.35));pointer-events:none}
+.ent::after{content:"";position:absolute;left:12%;right:12%;bottom:-.6cqw;height:1.6cqw;background:radial-gradient(rgba(0,0,0,.38),transparent 70%);z-index:-1}
+.ent .mark{display:none;position:absolute;left:50%;top:-5.2cqw;transform:translateX(-50%);width:4.2cqw;height:4.2cqw;border-radius:50%;background:#e8872b;border:.35cqw solid #fff;color:#fff;font:900 2.8cqw/3.5cqw system-ui;text-align:center;animation:bob .8s infinite}
+.ent.target .mark{display:block}
+.ent .name{position:absolute;left:50%;bottom:-3.2cqw;transform:translateX(-50%);font:700 clamp(9px,1.4cqw,15px)/1.5 system-ui;background:rgba(0,0,0,.55);color:#fff;padding:0 1cqw;border-radius:99px;white-space:nowrap}
+.spot{display:grid;place-items:center;width:7cqw;height:7cqw;border-radius:50%;background:rgba(255,255,255,.2);border:.4cqw dashed #fff;font-size:3.4cqw;line-height:1}
+.ent.me.walk img{animation:hop .32s infinite alternate}
+@keyframes hop{to{transform:scaleX(var(--f,1)) translateY(-.7cqw)}}
+#goal{position:absolute;left:50%;top:2cqw;transform:translateX(-50%);z-index:7;background:rgba(24,15,9,.88);border:.3cqw solid #e8872b;border-radius:99px;padding:.7cqw 2.4cqw;font-weight:800;font-size:clamp(11px,2cqw,22px);white-space:nowrap;display:none}
+#act{position:absolute;left:50%;top:11.6cqw;transform:translateX(-50%);z-index:7;display:none;font-size:clamp(13px,2.5cqw,28px);padding:1.2cqw 4cqw;border:.3cqw solid #fff}
+#help{position:absolute;left:50%;top:7.6cqw;transform:translateX(-50%);white-space:nowrap;z-index:6;font-size:clamp(9px,1.4cqw,15px);background:rgba(0,0,0,.5);padding:.4cqw 1.2cqw;border-radius:99px;display:none;pointer-events:none}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="stage">
+    <img id="bg" alt=""><img id="bg2" alt="">
+    <div id="world"></div>
+    <div id="layer"></div>
+    <img id="plogo" src="img/logo_prog.webp" alt="바로미의 진로 상담소">
+    <div id="hud"><div class="pc" id="p1" title="퀴즈">❓</div><div class="pc" id="p2" title="듣기">👂</div><div class="pc" id="p3" title="나누기">🧱</div><button id="mute" aria-label="소리 켜기·끄기">🔊</button></div>
+    <div id="goal"></div><button class="big" id="act"></button><div id="help">방향키·WASD 또는 바닥을 눌러 이동 · 가까이 가서 말 걸기</div>
+    <div id="opts"></div>
+    <div id="panel"><div id="who"></div><div id="text"></div><div id="next">▼ 눌러서 계속</div></div>
+    <div id="title">
+      <img class="co" src="img/logo_co.webp" alt="바로교육연구소">
+      <img src="img/logo_prog.webp" alt="바로미의 진로 상담소">
+      <h1>2화 · AI가 제 직업을 뺏으면 어떡하죠? — 노을의 하루</h1>
+      <p>노을이 되어 상담소와 도서관을 걸어 다니며 미션을 풀어요. 약 7분 · 소리를 켜면 더 재미있어요.</p>
+      <button class="big" id="start">시작하기</button>
+    </div>
+  </div>
+</div>
+<div id="end"><div class="in">
+  <div class="p3">🧩</div>
+  <h2>AI가 바꾸는 건 묶음 속의 일이야.<br>그 묶음을 다시 싸는 건, 너고.</h2>
+  <p>직업은 한 덩어리가 아니라 <b>여러 가지 일의 묶음</b>이에요.</p>
+  <ul id="bundle"></ul>
+  <p id="score"></p>
+  <h2 style="font-size:19px">오늘의 미션</h2>
+  <p>관심 있는 직업을 할 일 다섯 개로 쪼개 보세요.<br>꼭 내가 하고 싶은 일에는 동그라미(✓)!</p>
+  <input type="text" id="job" maxlength="20" placeholder="관심 있는 직업">
+  <label class="task"><input type="checkbox"><input type="text" maxlength="30" placeholder="할 일 1"></label>
+  <label class="task"><input type="checkbox"><input type="text" maxlength="30" placeholder="할 일 2"></label>
+  <label class="task"><input type="checkbox"><input type="text" maxlength="30" placeholder="할 일 3"></label>
+  <label class="task"><input type="checkbox"><input type="text" maxlength="30" placeholder="할 일 4"></label>
+  <label class="task"><input type="checkbox"><input type="text" maxlength="30" placeholder="할 일 5"></label>
+  <small>적은 내용은 이 기기에만 저장되고 어디에도 보내지 않아요.</small>
+  <button class="big" id="again">처음부터 다시 하기</button>
+  <p class="src">사라지는 일도 있습니다. 다만 국제노동기구는 생성형 AI로 생길 가장 큰 변화를 ‘대체’가 아니라 ‘하는 일의 변화’로 보았습니다.<br>퀴즈 출처: 국제노동기구(ILO)·폴란드 국립연구소(NASK), 2025년 5월 보고서</p>
+  <small>그림·목소리·음악: 애니메이션 「바로미의 진로 상담소」 2화 (AI로 제작) · 바로교육연구소</small>
+</div></div>
+<script>
+const $ = s => document.querySelector(s), layer = $('#layer'), who = $('#who'), text = $('#text'), opts = $('#opts'), next = $('#next');
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+const COLOR = { 바로미: '#5b8def', 노을: '#3fb6a8', 해미: '#b48be8', 바로봇: '#7ad3e0', 콩이: '#f5cf4a', 밤이: '#b7a58a' };
+let misses = 0;
+
+/* 소리 */
+let muted = localStorage.getItem('baromi-mute') === '1';
+const voice = new Audio(), bgm = new Audio('snd/bgm.mp3'); bgm.loop = true; bgm.volume = .22;
+let ac; const tone = (f, d = .15, type = 'sine', v = .15, t0 = 0) => { if (muted) return; try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + t0; o.type = type; o.frequency.value = f; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + d); } catch (e) {} };
+const sfx = { ok: () => [660, 880, 1320].forEach((f, i) => tone(f, .18, 'triangle', .16, i * .09)), no: () => { tone(200, .25, 'sawtooth', .1); tone(150, .3, 'sawtooth', .1, .12); }, tap: () => tone(520, .06, 'triangle', .1), piece: () => [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, .35, 'triangle', .17, i * .11)), fall: () => { tone(300, .1, 'square', .1); tone(90, .35, 'sawtooth', .16, .1); } };
+function speak(id) { voice.pause(); if (!id || muted) return; voice.src = 'snd/' + id + '.mp3'; voice.play().catch(() => {}); }
+function setMute(m) { muted = m; localStorage.setItem('baromi-mute', m ? '1' : '0'); $('#mute').textContent = m ? '🔇' : '🔊'; if (m) { voice.pause(); bgm.pause(); } else bgm.play().catch(() => {}); }
+$('#mute').onclick = e => { e.stopPropagation(); setMute(!muted); };
+addEventListener('keydown', e => { if (e.key === 'm' || e.key === 'M') setMute(!muted); });
+
+/* 화면 */
+let cur = '';
+function show(img) { if (!img || img === cur) return; cur = img; $('#world').style.display = img.startsWith('room') ? '' : 'none'; const a = $('#bg'), b = $('#bg2'); b.src = a.src || ''; b.style.transition = 'none'; b.style.opacity = a.src ? 1 : 0; a.src = 'img/' + img + '.webp'; requestAnimationFrame(() => { b.style.transition = ''; b.style.opacity = 0; }); }
+const preload = list => list.forEach(n => { new Image().src = 'img/' + n + '.webp'; });
+function tapAnywhere() { return new Promise(res => { const done = e => { if (e.type === 'keydown' && e.key !== ' ' && e.key !== 'Enter') return; if (e.target.closest && e.target.closest('#mute')) return; removeEventListener('keydown', done); $('#app').removeEventListener('click', done); res(); }; setTimeout(() => { addEventListener('keydown', done); $('#app').addEventListener('click', done); }, 60); }); }
+/* 대사 한 줄: 글자가 차례로 나오고, 누르면 다 보이고, 한 번 더 누르면 넘어감 */
+async function say(name, line, o = {}) {
+  if (o.img) show(o.img); opts.innerHTML = ''; who.textContent = name || ''; who.style.background = COLOR[name] || '#e8872b'; text.textContent = ''; next.style.display = 'none'; speak(o.snd);
+  let skip = false; const stop = tapAnywhere().then(() => { skip = true; });
+  for (let i = 1; i <= line.length && !skip; i++) { text.textContent = line.slice(0, i); await wait(34); }
+  text.textContent = line; if (o.hold) return;
+  next.style.display = ''; if (skip) { await wait(120); await tapAnywhere(); } else await stop; next.style.display = 'none';
+}
+function ask(name, line, choices, cls = '', snd) { /* 선택지 → 고른 번호 */
+  return new Promise(async res => { await say(name, line, { hold: true, snd }); opts.className = cls; choices.forEach((c, i) => { const b = el('button', '', c); b.onclick = e => { e.stopPropagation(); sfx.tap(); opts.innerHTML = ''; res(i); }; opts.append(b); }); });
+}
+function toast(msg, ms = 1500) { const t = el('div', 'toast', msg); layer.append(t); setTimeout(() => t.remove(), ms); }
+async function card(big, small) { voice.pause(); who.textContent = ''; text.textContent = ''; opts.innerHTML = ''; $('#panel').classList.add('off'); setTimeout(() => $('#panel').classList.remove('off'), 1900); const c = el('div', 'card', `<div>${big}<small>${small}</small></div>`); layer.append(c); sfx.ok(); await wait(1900); c.remove(); }
+async function piece(snd, img) { await say('바로봇', '삐빅! 나눠 보는 조각, 획득!', { img, snd, hold: true }); const g = el('div', 'got', '<i>🧩</i>'); layer.append(g); sfx.piece(); await wait(1900); g.remove(); }
+const step = n => { const p = $('#p' + n); p.classList.add('on'); sfx.ok(); };
+
+
+/* 1. 퀴즈 */
+async function quiz() {
+  await card('퀴즈', 'AI와 직업');
+  await say('바로봇', '퀴즈! 국제노동기구는 생성형 AI 때문에 직업에 어떤 일이 가장 많을 거라고 봤을까?', { img: 'q1', snd: 'q1' });
+  const i = await ask('바로봇', '일, 통째로 사라진다. 이, 하는 일이 바뀐다. 삼, 아무 일도 없다!', ['1. 통째로 사라진다', '2. 하는 일이 바뀐다', '3. 아무 일도 없다'], '', 'q1b');
+  if (i === 1) { sfx.ok(); await say('해미', '정답. 사라지는 일도 있지만, 바뀌는 일이 더 많을 거래.', { img: 'q3', snd: 'hq' }); }
+  else { sfx.no(); misses++; if (i === 0) await say('노을', '일 번이요...', { img: 'p3', snd: 'q2' }); await say('해미', '땡. 정답은 이 번. 사라지는 일도 있지만, 바뀌는 일이 더 많을 거래.', { img: 'q3', snd: 'q3' }); }
+  await say('', '출처: 국제노동기구(ILO)·폴란드 국립연구소(NASK), 2025년 5월 보고서', { img: 'q3' });
+  await say('해미', '왜냐고? 직업은 한 덩어리가 아니거든.', { img: 'q4', snd: 'q4' });
+  step(1);
+}
+
+async function pick(q, qs, img, choices, ans, wrong, hint, hs) {
+  for (;;) { const i = await ask('바로미', q, choices, '', qs); if (i === ans) { sfx.ok(); return; } sfx.no(); misses++; const [line, snd] = wrong[i]; await say('콩이', line, { img, snd }); await say('해미', hint, { snd: hs }); }
+}
+/* 3. 일 쪼개기: 일마다 누가 할지 나눠 나만의 묶음 싸기. 두 가지 일만 AI 혼자에게는 못 맡김 */
+const TASKS = [['🔎', '콩이의 무서운 밤 이야기 듣기', 1], ['🎨', '밤하늘 배경 색칠하기', 0], ['🧵', '어떤 이야기를 책에 넣을지 정하기', 2], ['✏️', '맞춤법 틀린 곳 찾기', 0], ['📐', '글자 크기와 쪽 배치 맞추기', 0], ['📖', '콩이에게 소리 내어 읽어 주기', 0]];
+const BINS = ['🤖 AI에게 맡긴다', '🤝 AI와 같이 한다', '✋ 내가 한다'];
+let bundle = [[], [], []];
+async function split() {
+  await card('직업 쪼개기', '일의 묶음'); $('#world').style.display = 'none';
+  await say('해미', '작가의 일을 쪼개 보자. 이야깃거리 찾기, 이야기 짜기, 그리기, 고치기, 책으로 엮기.', { img: 'o1', snd: 'o1' });
+  await say('바로미', '이 중에 AI한테 맡기고 싶은 건?', { img: 'o2', snd: 'o2' });
+  bundle = [[], [], []]; const box = el('div', '', `<div id="sort"><div id="tcard"></div><div id="bins">${BINS.map((b, i) => `<button class="bin" data-i="${i}"><span>${b}</span></button>`).join('')}</div></div>`); layer.append(box);
+  const bins = [...box.querySelectorAll('.bin')], sort = $('#sort');
+  for (let n = 0; n < TASKS.length; n++) {
+    const [em, name, rule] = TASKS[n]; $('#tcard').innerHTML = `<small>일 ${n + 1} / ${TASKS.length}</small>${em} ${name}`;
+    for (;;) {
+      who.textContent = '바로미'; who.style.background = COLOR.바로미; text.textContent = '이 일은 누가 하면 좋을까? 위의 칸 하나를 눌러요.'; next.style.display = 'none'; opts.innerHTML = '';
+      const i = await new Promise(res => bins.forEach(b => b.onclick = e => { e.stopPropagation(); sfx.tap(); res(+b.dataset.i); }));
+      if (i === 0 && rule) { sfx.no(); misses++; sort.classList.add('wait'); await (rule === 1 ? say('바로봇', '삐... 나는 콩이의 밤을 들어 본 적이 없어.', { snd: 'r1' }) : say('해미', '무엇을 넣을지 정하는 건, 책임질 사람이 해야지.', { snd: 'hz' })); sort.classList.remove('wait'); continue; }
+      bundle[i].push(em + ' ' + name); bins[i].append(el('i', '', em + ' ' + name)); sfx.ok(); break;
+    }
+  }
+  $('#tcard').innerHTML = '나만의 묶음 완성!'; sort.classList.add('wait');
+  await say('바로미', '정답은 하나가 아니야. 사람마다 묶음이 달라.', { snd: 'g4' });
+  layer.innerHTML = '';
+  await say('노을', '배경 색칠은 맡겨도 돼요. 그런데 콩이 이야기를 듣는 건... 절대 안 줄 거예요.', { img: 'o3', snd: 'o3' });
+  await say('해미', '그리는 사람인 줄 알았더니, 듣는 사람이었네.', { img: 'o4', snd: 'o4' });
+  await say('노을', '그럼 그림은 그만둬요?', { img: 'o5', snd: 'o5' });
+  await say('바로미', '아니. 그림은 네가 들은 이야기를 전하는 방법이지.', { img: 'o6', snd: 'o6' });
+  await say('바로미', 'AI가 바꾸는 건 묶음 속의 일이야. 그 묶음을 다시 싸는 건, 너고.', { img: 'o7', snd: 'o7' });
+  step(3); await piece('o8', 'o8');
+}
+
+
+/* ── 걸어 다니기: 노을을 움직여 말을 걸고 미션을 푼다 ── */
+const world = $('#world'), goal = $('#goal'), act = $('#act'), panel = $('#panel');
+const SPR = { noeul: [21, '노을'], baromi: [23, '바로미'], haemi: [21, '해미 박사'], robot: [19, '바로봇'], kong: [11, '콩이'], bami: [15, '새 손님'] };
+const YR = { office: [68, 95], library: [86.5, 97] }, V = 30, R = 16 / 9, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+let room = '', ents = [], me = null, busy = true, keys = {}, near = null, after = null, qi = 0;
+const SC = { office: 1, library: .84 }, scale = y => (.8 + .38 * (y - 60) / 35) * (SC[room] || 1), cy = y => clamp(y, YR[room][0], YR[room][1]);
+function put(e) { e.el.style.left = e.x + '%'; e.el.style.top = e.y + '%'; e.el.style.zIndex = Math.round(e.y * 10); e.el.style.transform = `translate(-50%,-100%) scale(${scale(e.y)})`; e.el.style.setProperty('--f', e.face || 1); }
+function add(id, x, y, o = {}) {
+  const e = { id, x, y, face: o.face || 1, label: o.label || (SPR[id] || [])[1], verb: o.verb || '💬 ' + (SPR[id] || [])[1] + '에게 말 걸기' };
+  e.el = el('div', 'ent', (SPR[id] ? `<img src="img/s_${id}.webp" alt="${SPR[id][1]}" style="height:${SPR[id][0]}cqw">` : `<span class="spot">${o.icon}</span>`) + '<b class="mark">!</b>' + (o.me ? '' : `<span class="name">${e.label}</span>`));
+  if (o.me) e.el.classList.add('me'); else e.el.onclick = ev => { ev.stopPropagation(); if (busy) return; goTo(clamp(e.x + (me.x < e.x ? -8 : 8), 4, 96), cy(e.y + 1), () => interact(e)); };
+  world.append(e.el); put(e); if (!o.me) ents.push(e); return e;
+}
+const SETUP = {
+  office: () => { add('baromi', 26, 75); add('haemi', 46, 71, { face: -1 }); if (qi < 2 || qi > 5) add('robot', 66, 76, { face: -1 }); add('door', 93, 69, { icon: '🚪', label: '문', verb: '🚪 문 열고 나가기' }); if (qi >= 8) add('bami', 84, 72, { face: -1 }); },
+  library: () => { add('door', 11, 88, { icon: '🚪', label: '문', verb: '🚪 상담소로 돌아가기' }); add('baromi', 23, 89); add('robot', 38, 88.5); add('kong', 71, 91, { face: -1 }); if (qi === 3) add('sketch', 52, 93, { icon: '✏️', label: '스케치북', verb: '✏️ 스케치북에 그리기' }); }
+};
+function setRoom(r, x, y) { room = r; world.innerHTML = ''; ents = []; SETUP[r](); me = add('noeul', x, y, { me: 1 }); marks(); }
+function marks() { ents.forEach(e => e.el.classList.toggle('target', !!Q[qi] && e.id === Q[qi].target)); goal.textContent = Q[qi] ? '🎯 ' + Q[qi].text : ''; }
+function goTo(x, y, fn) { me.tx = x; me.ty = y; after = fn || null; }
+function resume() { voice.pause(); cur = ''; show(room === 'office' ? 'room1' : 'room2'); who.textContent = ''; text.textContent = ''; opts.innerHTML = ''; panel.classList.add('off'); goal.style.display = 'block'; $('#help').style.display = 'block'; marks(); busy = false; }
+async function interact(e) {
+  if (busy) return; const q = Q[qi];
+  if (!q || e.id !== q.target) { toast('지금은: ' + (q ? q.text : ''), 1800); return; }
+  busy = true; near = null; act.style.display = 'none'; goal.style.display = 'none'; $('#help').style.display = 'none'; panel.classList.remove('off'); me.el.classList.remove('walk');
+  await q.run(); qi++; if (Q[qi]) { if (q.then) q.then(); else setRoom(room, me.x, me.y); resume(); }
+}
+function stagePos(ev) { const r = $('#stage').getBoundingClientRect(); return matchMedia('(orientation:portrait)').matches ? [(ev.clientY - r.top) / r.height * 100, (r.right - ev.clientX) / r.width * 100] : [(ev.clientX - r.left) / r.width * 100, (ev.clientY - r.top) / r.height * 100]; }
+world.onclick = ev => { if (busy) return; const [x, y] = stagePos(ev); goTo(clamp(x, 4, 96), cy(y)); };
+act.onclick = ev => { ev.stopPropagation(); if (near) interact(near); };
+addEventListener('keydown', e => { keys[e.key.length === 1 ? e.key.toLowerCase() : e.key] = 1; if (!busy && near && (e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); interact(near); } });
+addEventListener('keyup', e => { keys[e.key.length === 1 ? e.key.toLowerCase() : e.key] = 0; });
+let lastT = 0;
+function tick(t) {
+  const dt = Math.min(.05, (t - lastT) / 1000); lastT = t;
+  if (!busy && me) {
+    let dx = (keys.ArrowRight || keys.d ? 1 : 0) - (keys.ArrowLeft || keys.a ? 1 : 0), dy = (keys.ArrowDown || keys.s ? 1 : 0) - (keys.ArrowUp || keys.w ? 1 : 0);
+    if (dx || dy) { me.tx = null; after = null; }
+    else if (me.tx != null) { const ex = me.tx - me.x, ey = (me.ty - me.y) / R, d = Math.hypot(ex, ey); if (d < .8) { me.tx = null; const f = after; after = null; if (f) f(); } else { dx = ex / d; dy = ey / d; } }
+    const mv = !!(dx || dy); if (mv) { const n = Math.hypot(dx, dy); me.x = clamp(me.x + dx / n * V * dt, 4, 96); me.y = cy(me.y + dy / n * V * R * dt * .8); if (Math.abs(dx) > .15) me.face = dx > 0 ? 1 : -1; put(me); }
+    me.el.classList.toggle('walk', mv);
+    let best = null, bd = 13; for (const e of ents) { const d = Math.hypot(e.x - me.x, (e.y - me.y) / R); if (d < bd) { bd = d; best = e; } }
+    if (best !== near) { near = best; act.style.display = near ? 'block' : 'none'; if (near) act.textContent = near.verb; }
+  }
+  requestAnimationFrame(tick);
+}
+
+/* 미션 */
+async function introM() {
+  await say('노을', '저기… AI가 제 직업을 뺏으면 어떡하죠?', { img: 'h0', snd: 'h0' });
+  await say('바로미', '어서 와! 들어와서 얘기해 보자.', { img: 'h7', snd: 'h7' });
+  await say('바로봇', '삐빅! 귀가 떨어졌어!', { img: 'h1', snd: 'h1' });
+  await say('노을', '아, 이건... 동생한테 그림책 읽어 줄 때 쓰는 여우 모자예요.', { img: 'h2', snd: 'h2' });
+  await say('바로미', '아하. 그런데 아까, AI가 직업을 뺏는다고 했지?', { img: 'p0', snd: 'p0' });
+  await say('바로봇', '삐빅! AI라면... 나 말이야?', { img: 'p2', snd: 'p2' });
+  await say('노을', '그림책 작가가 꿈인데요. 저는 한 장에 사흘이 걸리는데, AI는 일 초면 끝나요.', { img: 'p3', snd: 'p3' });
+  await say('바로미', '겁날 만하네. 그럼 진짜 뺏기는지, 하루만 작가로 살아 볼까?', { img: 'p4', snd: 'p4' });
+  await say('', '이제 노을을 직접 움직여 보세요. 바닥을 누르거나 방향키로 걷고, 가까이 가면 말을 걸 수 있어요.', { img: 'p4' });
+}
+const Q = [
+  { target: 'robot', text: '바로봇에게 말을 걸어 퀴즈를 풀자', run: quiz },
+  { target: 'door', text: '문으로 나가 도서관에 가 보자', run: async () => { preload(['room2', 'l1', 'l2', 'l3', 'l4', 'l5', 'l6', 'l7', 'l8', 'l9']); await card('도서관', '그림책 작가의 하루');
+      await say('바로미', '오늘의 손님은 콩이야. 밤이 무서워서 잠을 못 잔대.', { img: 'l1', snd: 'l1' }); await say('바로봇', '밤 그림 백 장, 완성!', { img: 'l2', snd: 'l2' }); await say('노을', '역시... 저보다 빨라요.', { img: 'l3', snd: 'l3' }); }, then: () => setRoom('library', 17, 94) },
+  { target: 'kong', text: '콩이에게 말을 걸어 보자', run: async () => { await say('콩이', '예쁜데... 내 밤은 이렇게 안 생겼어요.', { img: 'l4', snd: 'l4' });
+      await pick('노을아, 네가 작가라면 콩이한테 뭐라고 할래?', 'g1', 'l4', ['“이 그림도 예쁘잖아. 이걸로 하자.”', '“밤은 하나도 안 무서운 거야.”', '“콩이의 밤은 어떻게 생겼는데?”'], 2, { 0: ['싫어요... 그건 내 밤이 아니에요.', 'x1'], 1: ['그래도... 무서운걸요.', 'x2'] }, '작가는 먼저 묻는 사람이야. 다시 골라 봐.', 'hx');
+      await say('노을', '콩이의 밤은 어떻게 생겼는데?', { img: 'l5', snd: 'l5' }); await say('콩이', '불을 끄면요, 옷걸이가 키 큰 아저씨로 변해요.', { img: 'l6', snd: 'l6' }); } },
+  { target: 'sketch', text: '스케치북으로 가서 콩이의 이야기를 그리자', run: async () => {
+      await pick('콩이가 들려준 이야기를 그림책에 어떻게 담을까?', 'g2', 'l6', ['“그건 그냥 옷걸이야. 아저씨는 없어.”', '“이 아저씨, 사실은 네 외투를 들고 밤새 벌서는 중이야.”', '“무서운 아저씨는 책에서 빼 버리자.”'], 1, { 0: ['알아요... 그래도 밤에는 아저씨로 보여요.', 'x3'], 2: ['그럼 내 이야기가 없어지잖아요.', 'x4'] }, '들은 이야기를 버리지 말고, 다르게 보여 줘 봐.', 'hy');
+      [700, 900, 800, 1000].forEach((f, i) => tone(f, .08, 'triangle', .08, i * .14)); await say('', '쓱쓱… 외투를 들고 벌서는 옷걸이 아저씨를 그렸어요. 콩이에게 보여 주러 가요.', { img: 'room2' }); } },
+  { target: 'kong', text: '콩이에게 그림을 보여 주자', run: async () => { await say('노을', '이 아저씨, 사실은 네 외투를 들고 밤새 벌서는 중이야.', { img: 'l7', snd: 'l7' }); await say('콩이', '푸하하! 팔 아프겠다!', { img: 'l8', snd: 'l8' }); await say('바로봇', '삐... 그건 내가 몰랐던 이야기야.', { img: 'l9', snd: 'l9' }); step(2); } },
+  { target: 'door', text: '문으로 나가 상담소로 돌아가자', run: async () => { preload(['room1', 'o1', 'o2', 'o3', 'o4', 'o5', 'o6', 'o7', 'o8', 'm1', 'm3']); await card('상담소', '직업을 쪼개 보면'); }, then: () => setRoom('office', 84, 84) },
+  { target: 'haemi', text: '해미 박사에게 말을 걸어 일을 쪼개 보자', run: split },
+  { target: 'baromi', text: '바로미에게 오늘의 미션을 듣자', run: async () => { await say('바로미', '오늘의 미션! 관심 있는 직업을 할 일 다섯 개로 쪼개 봐. 꼭 내가 하고 싶은 일에는 동그라미!', { img: 'm1', snd: 'm1' }); await say('바로봇', '삐빅! 다음 손님 도착!', { img: 'o8', snd: 'm2' }); } },
+  { target: 'bami', text: '문 앞에 온 새 손님에게 가 보자', run: async () => { await say('밤이', '저는요... 약해서 금방 무너져요.', { img: 'm3', snd: 'm3' });
+      voice.pause(); $('#bundle').innerHTML = BINS.map((b, i) => `<li><b>${b}</b> — ${bundle[i].length ? bundle[i].join(', ') : '없음'}</li>`).join('');
+      $('#score').textContent = misses ? `다시 골라 본 횟수: ${misses}번 — 고쳐 보는 것도 작가의 일이에요.` : '한 번도 헤매지 않았어요. 잘 묻고 잘 듣는 사람!'; $('#end').style.display = 'block'; sfx.piece(); } }
+];
+async function story() {
+  misses = 0; qi = 0; busy = true; world.innerHTML = ''; panel.classList.remove('off'); goal.style.display = 'none'; for (let i = 1; i <= 3; i++) $('#p' + i).classList.remove('on');
+  preload(['h7', 'h1', 'h2', 'p0', 'p2', 'p3', 'p4', 'q1', 'q3', 'q4', 'room1']);
+  await introM(); room = 'office'; setRoom('office', 37, 92); resume();
+}
+requestAnimationFrame(tick);
+
+/* 미션 메모: 이 기기에만 저장 */
+const notes = JSON.parse(localStorage.getItem('baromi-ep2-notes') || '{"j":"","t":["","","","",""],"c":[]}'), job = $('#job'), tin = [...document.querySelectorAll('#end .task input[type=text]')], cin = [...document.querySelectorAll('#end .task input[type=checkbox]')];
+const saveNotes = () => localStorage.setItem('baromi-ep2-notes', JSON.stringify({ j: job.value, t: tin.map(i => i.value), c: cin.map(c => c.checked) }));
+job.value = notes.j || ''; job.oninput = saveNotes; tin.forEach((i, n) => { i.value = notes.t[n] || ''; i.oninput = saveNotes; }); cin.forEach((c, n) => { c.checked = !!(notes.c || [])[n]; c.onchange = saveNotes; });
+$('#again').onclick = () => { $('#end').style.display = 'none'; story(); };
+$('#mute').textContent = muted ? '🔇' : '🔊';
+$('#start').onclick = () => { $('#title').remove(); if (!muted) bgm.play().catch(() => {}); story(); };
+document.addEventListener('visibilitychange', () => { if (document.hidden) { bgm.pause(); voice.pause(); } else if (!muted && !$('#title')) bgm.play().catch(() => {}); });
+</script>
+</body>
+</html>
