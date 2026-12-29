@@ -232,6 +232,8 @@ async function split() {
 
 /* ── 걸어 다니기: 노을을 움직여 말을 걸고 미션을 푼다 ── */
 const world = $('#world'), goal = $('#goal'), act = $('#act'), panel = $('#panel');
+const TOUCH = matchMedia('(pointer:coarse)').matches;   // 폰·태블릿에는 방향키가 없으니 안내 문구를 누르기 기준으로(2026-12-29 대표 제보)
+if (TOUCH) $('#help').textContent = '바닥을 누르면 그쪽으로 걸어가요 · 캐릭터를 누르면 말 걸기';
 const SPR = { noeul: [21, '노을'], baromi: [23, '바로미'], haemi: [21, '해미 박사'], robot: [19, '바로봇'], kong: [11, '콩이'], bami: [15, '새 손님'] };
 const YR = { office: [68, 95], library: [86.5, 97] }, V = 30, R = 16 / 9, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 let room = '', ents = [], me = null, busy = true, keys = {}, near = null, after = null, qi = 0;
@@ -287,7 +289,7 @@ async function introM() {
   await say('바로봇', '삐빅! AI라면... 나 말이야?', { img: 'p2', snd: 'p2' });
   await say('노을', '그림책 작가가 꿈인데요. 저는 한 장에 사흘이 걸리는데, AI는 일 초면 끝나요.', { img: 'p3', snd: 'p3' });
   await say('바로미', '겁날 만하네. 그럼 진짜 뺏기는지, 하루만 작가로 살아 볼까?', { img: 'p4', snd: 'p4' });
-  await say('', '이제 노을을 직접 움직여 보세요. 바닥을 누르거나 방향키로 걷고, 가까이 가면 말을 걸 수 있어요.', { img: 'p4' });
+  await say('', TOUCH ? '이제 노을을 직접 움직여 보세요. 바닥을 누르면 그쪽으로 걸어가고, 캐릭터를 누르면 다가가서 말을 걸어요.' : '이제 노을을 직접 움직여 보세요. 바닥을 누르거나 방향키로 걷고, 가까이 가면 말을 걸 수 있어요.', { img: 'p4' });
 }
 const Q = [
   { target: 'robot', text: '바로봇에게 말을 걸어 퀴즈를 풀자', run: quiz },
